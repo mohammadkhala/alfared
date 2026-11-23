@@ -271,6 +271,27 @@
   </div>
 </div>
 
+{{-- ═══════════════════ NEW ARRIVALS ═══════════════════ --}}
+@if(isset($newProducts) && $newProducts->count())
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="section-title">
+        <h2>{{ __('section_new_title') }}</h2>
+        <p>{{ __('section_new_sub') }}</p>
+        <div class="title-line"></div>
+      </div>
+      <a href="{{ route('products.index') }}" class="see-all">{{ __('see_all') }}</a>
+    </div>
+    <div class="products-grid">
+      @foreach($newProducts as $product)
+        <x-product-card :product="$product"/>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
 {{-- ═══════════════════ CATEGORIES ═══════════════════ --}}
 <section style="background:var(--gray-bg);">
   <div class="container">
@@ -549,27 +570,6 @@
         <a href="{{ route('products.index', ['on_sale' => 1]) }}" class="btn-orange" style="margin-top:20px;">{{ __('btn_shop_now') }}</a>
       </div>
       <div class="flash-img">💄</div>
-    </div>
-  </div>
-</section>
-@endif
-
-{{-- ═══════════════════ NEW ARRIVALS ═══════════════════ --}}
-@if(isset($newProducts) && $newProducts->count())
-<section>
-  <div class="container">
-    <div class="section-head">
-      <div class="section-title">
-        <h2>{{ __('section_new_title') }}</h2>
-        <p>{{ __('section_new_sub') }}</p>
-        <div class="title-line"></div>
-      </div>
-      <a href="{{ route('products.index') }}" class="see-all">{{ __('see_all') }}</a>
-    </div>
-    <div class="products-grid">
-      @foreach($newProducts as $product)
-        <x-product-card :product="$product"/>
-      @endforeach
     </div>
   </div>
 </section>
