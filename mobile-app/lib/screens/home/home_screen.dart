@@ -544,11 +544,12 @@ class _HeroCarouselState extends State<_HeroCarousel> {
     return Column(children: [
       cs.CarouselSlider(
         options: cs.CarouselOptions(
-          height: 190,
+          height: 210,
           autoPlay: widget.banners.length > 1,
           autoPlayInterval: const Duration(seconds: 5),
-          enlargeCenterPage: true,
-          viewportFraction: 0.93,
+          // One full-width card per page. Peeking, scaled neighbours made
+          // three differently-shaped ads look like a misaligned stack.
+          viewportFraction: 1,
           onPageChanged: (i, _) => setState(() => _idx = i),
         ),
         items: widget.banners.map((b) => _HeroBannerCard(banner: b)).toList(),
@@ -582,6 +583,9 @@ class _HeroBannerCard extends StatelessWidget {
   const _HeroBannerCard({required this.banner});
   final AppBanner banner;
 
+  /// Longest badge that still reads as a label inside a pill.
+  static const _badgeMax = 22;
+
   void _open(BuildContext context) {
     final link = banner.link?.trim();
     if (link == null || link.isEmpty) return;
@@ -614,10 +618,11 @@ class _HeroBannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tappable = (banner.link?.trim().isNotEmpty ?? false);
+    final badge    = banner.badge?.trim().isNotEmpty == true ? banner.badge!.trim() : null;
     final hasText  = banner.badge != null || banner.title != null || banner.subtitle != null;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
       child: Semantics(
         button: tappable,
         label: banner.title,
@@ -658,35 +663,47 @@ class _HeroBannerCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    if (banner.badge != null) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.sm, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.orange,
-                          borderRadius: BorderRadius.circular(AppShape.sm),
-                        ),
-                        child: Text(banner.badge!,
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: AppType.micro.on(Colors.white)),
-                      ),
-                      const SizedBox(height: AppSpace.sm),
+                    // A badge is a word or two. These slides are written for
+                    // the website's full-width hero, where the field holds a
+                    // whole sentence — in a pill that wide it stops being a
+                    // badge, so a long one is shown as a plain kicker line.
+                    if (badge != null) ...[
+                      badge.length <= _badgeMax
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.sm, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.orange,
+                              borderRadius: BorderRadius.circular(AppShape.sm),
+                            ),
+                            child: Text(badge,
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: AppType.micro.on(Colors.white)),
+                          )
+                        : Text(badge,
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: AppType.micro.on(AppColors.orangeLight)),
+                      const SizedBox(height: AppSpace.xs),
                     ],
                     if (banner.title != null)
                       Text(banner.title!,
                         maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: AppType.display.on(Colors.white)),
+                        style: AppType.title.on(Colors.white)),
+                    // The website hero gets a paragraph here. One line is
+                    // what a phone card can give it without crowding out the
+                    // headline and the action.
                     if (banner.subtitle != null) ...[
                       const SizedBox(height: AppSpace.xs),
-                      Text(banner.subtitle!,
-                        maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: AppType.caption.on(Colors.white70)),
+                      Text(banner.subtitle!.replaceAll(RegExp(r'\s+'), ' '),
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: AppType.micro.on(Colors.white70)),
                     ],
                     if (banner.button != null && tappable) ...[
                       const SizedBox(height: AppSpace.md),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.lg, vertical: AppSpace.sm),
+                        height: 36,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
                         decoration: BoxDecoration(
                           color: AppColors.orange,
                           borderRadius: BorderRadius.circular(AppShape.sm),
