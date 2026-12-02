@@ -102,7 +102,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 ),
                 child: Text(
                   s.trackSubmit,
-                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
             ),

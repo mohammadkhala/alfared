@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
+import 'product_card.dart';
 
 class ProductCardSkeleton extends StatelessWidget {
   const ProductCardSkeleton({super.key});
@@ -13,7 +14,7 @@ class ProductCardSkeleton extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppShape.md),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -44,7 +45,7 @@ class ProductCardSkeleton extends StatelessWidget {
   }
 
   static Widget _bar({required double width, required double height}) =>
-    Container(width: width, height: height, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(6)));
+    Container(width: width, height: height, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(8)));
 }
 
 class ProductGridSkeleton extends StatelessWidget {
@@ -63,7 +64,7 @@ class ProductGridSkeleton extends StatelessWidget {
           crossAxisCount: 2,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
-          childAspectRatio: 0.58,
+          childAspectRatio: ProductCard.aspectRatio,
         ),
         itemBuilder: (_, __) => const ProductCardSkeleton(),
       ),
@@ -83,9 +84,9 @@ class HomeBodySkeleton extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         children: [
-          Container(height: 80, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(18))),
+          Container(height: 80, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(20))),
           const SizedBox(height: 18),
-          Container(width: 80, height: 14, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(6))),
+          Container(width: 80, height: 14, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(8))),
           const SizedBox(height: 12),
           SizedBox(
             height: 86,
@@ -95,14 +96,14 @@ class HomeBodySkeleton extends StatelessWidget {
               itemCount: 5,
               separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (_, __) => Column(children: [
-                Container(width: 60, height: 60, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(18))),
+                Container(width: 60, height: 60, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(20))),
                 const SizedBox(height: 6),
                 Container(width: 50, height: 10, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(4))),
               ]),
             ),
           ),
           const SizedBox(height: 18),
-          Container(width: 100, height: 14, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(6))),
+          Container(width: 100, height: 14, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(8))),
           const SizedBox(height: 12),
           GridView.builder(
             shrinkWrap: true,
@@ -112,9 +113,9 @@ class HomeBodySkeleton extends StatelessWidget {
               crossAxisCount: 2,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: 0.58,
+              childAspectRatio: ProductCard.aspectRatio,
             ),
-            itemBuilder: (_, __) => Container(decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16))),
+            itemBuilder: (_, __) => Container(decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12))),
           ),
         ],
       ),

@@ -8,12 +8,41 @@ import '../providers/cart_provider.dart';
 import '../providers/locale_provider.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/products/product_detail_screen.dart';
+import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_ext.dart';
+import '../theme/tokens.dart';
 
+/// Product tile used in every grid and carousel in the app.
+///
+/// The previous version stacked nine competing elements onto a ~165px-wide
+/// tile: a gradient discount badge with an orange glow, a decorative heart,
+/// a "⚠ 3" chip, a section badge, a stock progress bar, five star icons, an
+/// orange all-caps brand line, the price pair and a gradient add button with
+/// a second glow. Nothing could lead because everything was loud.
+///
+/// Now exactly two things are emphasised — the photo and the price — and
+/// stock is a single sentence instead of a chip plus a bar. The heart, which
+/// used to be a plain Icon that looked tappable and did nothing, is wired to
+/// `POST /wishlist/toggle`.
 class ProductCard extends StatefulWidget {
   const ProductCard({super.key, required this.product, this.badgeLabel, this.badgeColor});
+
+  /// Width ÷ height of the tile at its natural size.
+  ///
+  /// Every grid and carousel derives its geometry from this one number.
+  /// Previously each call site carried its own guess (0.54 here, a fixed
+  /// 315px there, 310px somewhere else), so changing the card's contents
+  /// silently clipped whichever site nobody remembered to update.
+  static const double aspectRatio = 0.47;
+
+  /// Height a tile needs at [width] — for horizontal carousels, which size
+  /// by height rather than by ratio.
+  static double heightFor(double width) => width / aspectRatio;
   final Product product;
+
+  /// Optional section tag ("وصل حديثاً"). Rendered quietly, as a label on the
+  /// photo rather than another coloured pill competing with the discount.
   final String? badgeLabel;
   final Color? badgeColor;
 
@@ -21,35 +50,17 @@ class ProductCard extends StatefulWidget {
   State<ProductCard> createState() => _ProductCardState();
 }
 
-class _ProductCardState extends State<ProductCard> with SingleTickerProviderStateMixin {
+class _ProductCardState extends State<ProductCard> {
   bool _adding = false;
   bool _added  = false;
-  late AnimationController _scaleCtrl;
-  late Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _scaleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
-    _scale = Tween<double>(begin: 1.0, end: 0.93).animate(
-      CurvedAnimation(parent: _scaleCtrl, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _scaleCtrl.dispose();
-    super.dispose();
-  }
+  bool _wished = false;
+  bool _wishBusy = false;
 
   Future<void> _quickAdd() async {
     if (!context.read<AuthProvider>().isLoggedIn) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
       return;
     }
-    // Scale press animation
-    await _scaleCtrl.forward();
-    await _scaleCtrl.reverse();
 
     setState(() => _adding = true);
     try {
@@ -65,322 +76,275 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
     }
   }
 
+  Future<void> _toggleWish() async {
+    if (!context.read<AuthProvider>().isLoggedIn) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+      return;
+    }
+    if (_wishBusy) return;
+
+    // Optimistic: the heart answers the tap immediately and rolls back if
+    // the request fails, so the control never feels dead on a slow network.
+    setState(() { _wished = !_wished; _wishBusy = true; });
+    try {
+      await ApiService.instance.post('/wishlist/toggle', data: {'product_id': widget.product.id});
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _wished = !_wished);
+      Fluttertoast.showToast(msg: e.toString(), backgroundColor: AppColors.danger, textColor: Colors.white);
+    } finally {
+      if (mounted) setState(() => _wishBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<LocaleProvider>().code;
     final s = context.watch<LocaleProvider>().s;
     final p = widget.product;
-    final displayName = p.nameFor(locale);
 
-    return GestureDetector(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ProductDetailScreen(slug: p.slug)),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: context.line, width: 0.8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: context.isDark ? 0.28 : 0.06),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
+    return Semantics(
+      button: true,
+      label: p.nameFor(locale),
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => ProductDetailScreen(slug: p.slug)),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ── Image area ──────────────────────────────────────────
-            AspectRatio(
-              aspectRatio: 1.05,
-              child: Stack(children: [
-                Positioned.fill(
-                  // Product shots are mostly on white, so keep a light plate
-                  // even in dark mode — just muted so it isn't glaring.
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: context.isDark
-                            ? const [Color(0xFFE8E6EF), Color(0xFFDCD9E6)]
-                            : const [Color(0xFFFFF8F0), Color(0xFFF5F0FF)],
-                      ),
-                    ),
+        borderRadius: AppShape.rMd,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: context.card,
+            borderRadius: AppShape.rMd,
+            border: Border.all(color: context.line, width: 1),
+            boxShadow: AppElevation.low(context.isDark),
+          ),
+          child: ClipRRect(
+            borderRadius: AppShape.rMd,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The photo absorbs whatever height is left after the facts
+                // below, so the tile adapts to a long product name or a
+                // low-stock line instead of overflowing its grid cell.
+                Expanded(child: _photo(context, p, s)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.sm, AppSpace.md, AppSpace.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (p.brandName != null) ...[
+                        Text(p.brandName!,
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: AppType.micro.on(context.inkSubtle)),
+                        const SizedBox(height: AppSpace.xs),
+                      ],
+                      Text(p.nameFor(locale),
+                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: AppType.subtitle.on(context.text)),
+                      const SizedBox(height: AppSpace.sm),
+                      _rating(context, p),
+                      const SizedBox(height: AppSpace.sm),
+                      _priceRow(context, p),
+                      _stockNote(context, p, s),
+                      const SizedBox(height: AppSpace.md),
+                      _addButton(context, p, s),
+                    ],
                   ),
                 ),
-                Positioned.fill(
-                  child: Hero(
-                    tag: 'product-image-${p.id}',
-                    child: p.image != null
-                        ? CachedNetworkImage(
-                            imageUrl: p.image!,
-                            fit: BoxFit.contain,
-                            fadeInDuration: const Duration(milliseconds: 200),
-                            placeholder: (_, __) => const _ImagePlaceholder(),
-                            errorWidget: (_, __, ___) => const _ImagePlaceholder(),
-                          )
-                        : const _ImagePlaceholder(),
-                  ),
-                ),
-
-                if (!p.inStock)
-                  Positioned.fill(
-                    child: Container(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      alignment: Alignment.center,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.gray.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(s.outOfStock,
-                          style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w800,
-                            fontFamily: 'Cairo', fontSize: 11,
-                          )),
-                      ),
-                    ),
-                  ),
-
-                if (p.isOnSale && p.discountPercent != null)
-                  Positioned(
-                    top: 10, right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFE8711A), Color(0xFFC85E10)],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [BoxShadow(
-                          color: AppColors.orange.withValues(alpha: 0.4),
-                          blurRadius: 8, offset: const Offset(0, 2),
-                        )],
-                      ),
-                      child: Text('−${p.discountPercent}%',
-                        style: const TextStyle(
-                          color: Colors.white, fontSize: 10,
-                          fontWeight: FontWeight.w900, fontFamily: 'Cairo',
-                        )),
-                    ),
-                  ),
-
-                Positioned(
-                  top: 10, left: 10,
-                  child: Container(
-                    width: 30, height: 30,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8, offset: const Offset(0, 2),
-                      )],
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.favorite_border_rounded,
-                      color: Color(0xFFEF4444), size: 16),
-                  ),
-                ),
-
-                if (p.inStock &&
-                    p.stockQuantity != null &&
-                    p.stockQuantity! > 0 &&
-                    p.stockQuantity! <= 5)
-                  Positioned(
-                    bottom: 8, left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFFECACA)),
-                      ),
-                      child: Text('⚠ ${p.stockQuantity}',
-                        style: const TextStyle(
-                          color: Color(0xFFDC2626), fontSize: 9,
-                          fontWeight: FontWeight.w800, fontFamily: 'Cairo',
-                        )),
-                    ),
-                  ),
-
-                // Category / section badge (🔥 Hot, ⚡ New, etc.)
-                if (widget.badgeLabel != null)
-                  Positioned(
-                    bottom: 8, right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: (widget.badgeColor ?? AppColors.orange).withValues(alpha: 0.95),
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [BoxShadow(
-                          color: (widget.badgeColor ?? AppColors.orange).withValues(alpha: 0.35),
-                          blurRadius: 6, offset: const Offset(0, 2),
-                        )],
-                      ),
-                      child: Text(widget.badgeLabel!,
-                        style: const TextStyle(
-                          color: Colors.white, fontSize: 9,
-                          fontWeight: FontWeight.w800, fontFamily: 'Cairo',
-                        )),
-                    ),
-                  ),
-              ]),
+              ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
 
-            // Stock progress bar (shows when ≤ 15 units remaining)
-            if (p.inStock && p.stockQuantity != null && p.stockQuantity! <= 15)
-              LinearProgressIndicator(
-                value: (p.stockQuantity! / 15).clamp(0.0, 1.0),
-                minHeight: 3,
-                backgroundColor: const Color(0xFFF1F5F9),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  p.stockQuantity! <= 5  ? const Color(0xFFEF4444) :
-                  p.stockQuantity! <= 10 ? AppColors.amber :
-                  AppColors.success,
+  // ── Photo ──────────────────────────────────────────────────────────────
+
+  Widget _photo(BuildContext context, Product p, dynamic s) {
+    return Stack(children: [
+        // A flat neutral plate. Product shots arrive on white backgrounds,
+        // so a tinted gradient behind them only muddied the colour.
+        Positioned.fill(child: ColoredBox(color: context.plate)),
+        Positioned.fill(
+          child: Hero(
+            tag: 'product-image-${p.id}',
+            child: p.image != null
+                ? CachedNetworkImage(
+                    imageUrl: p.image!,
+                    fit: BoxFit.contain,
+                    fadeInDuration: const Duration(milliseconds: 200),
+                    placeholder: (_, __) => const _ImagePlaceholder(),
+                    errorWidget: (_, __, ___) => const _ImagePlaceholder(),
+                  )
+                : const _ImagePlaceholder(),
+          ),
+        ),
+
+        if (!p.inStock)
+          Positioned.fill(
+            child: ColoredBox(
+              color: (context.isDark ? Colors.black : Colors.white).withValues(alpha: 0.66),
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 6),
+                  decoration: BoxDecoration(color: AppColors.gray, borderRadius: AppShape.rSm),
+                  child: Text(s.outOfStock, style: AppType.micro.on(Colors.white)),
                 ),
               ),
+            ),
+          ),
 
-            // ── Info area ────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (p.brandName != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: Text(p.brandName!.toUpperCase(),
-                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 9, color: AppColors.orange,
-                          fontFamily: 'Cairo', fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
-                        )),
-                    ),
+        // Discount: flat, no gradient, no glow. It is information, not an ad.
+        if (p.isOnSale && p.discountPercent != null)
+          PositionedDirectional(
+            top: AppSpace.sm, start: AppSpace.sm,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: 3),
+              decoration: BoxDecoration(color: AppColors.danger, borderRadius: AppShape.rSm),
+              child: Text('−${p.discountPercent}%', style: AppType.micro.on(Colors.white)),
+            ),
+          ),
 
-                  Text(displayName,
-                    maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700,
-                      fontFamily: 'Cairo', height: 1.3,
-                      color: context.text,
-                    )),
-                  const SizedBox(height: 5),
+        // Section tag sits bottom-start so it never collides with the
+        // discount badge above it.
+        if (widget.badgeLabel != null)
+          PositionedDirectional(
+            bottom: AppSpace.sm, start: AppSpace.sm,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: 3),
+              decoration: BoxDecoration(
+                color: context.card.withValues(alpha: 0.92),
+                borderRadius: AppShape.rSm,
+                border: Border.all(color: context.line),
+              ),
+              child: Text(widget.badgeLabel!,
+                style: AppType.micro.on(widget.badgeColor ?? context.text)),
+            ),
+          ),
 
-                  Row(children: [
-                    ...List.generate(5, (i) => Icon(
-                      i < p.ratingAvg.round()
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
-                      size: 11, color: AppColors.amber,
-                    )),
-                    if (p.reviewsCount > 0) ...[
-                      const SizedBox(width: 3),
-                      Text('(${p.reviewsCount})',
-                        style: const TextStyle(
-                          color: AppColors.gray, fontSize: 9, fontFamily: 'Cairo')),
-                    ],
-                  ]),
-                  const SizedBox(height: 8),
+        PositionedDirectional(top: 0, end: 0, child: _wishButton(context, s)),
+    ]);
+  }
 
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('${p.price.toStringAsFixed(0)} ₪',
-                      style: const TextStyle(
-                        color: AppColors.blue, fontSize: 15,
-                        fontWeight: FontWeight.w900, fontFamily: 'Cairo',
-                      )),
-                    if (p.comparePrice != null) ...[
-                      const SizedBox(width: 5),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 1),
-                        child: Text('${p.comparePrice!.toStringAsFixed(0)} ₪',
-                          style: const TextStyle(
-                            color: AppColors.grayLight, fontSize: 10,
-                            fontFamily: 'Cairo',
-                            decoration: TextDecoration.lineThrough,
-                          )),
-                      ),
-                    ],
-                  ]),
-
-                  const SizedBox(height: 8),
-
-                  // Add to cart button with animation
-                  if (p.inStock)
-                    ScaleTransition(
-                      scale: _scale,
-                      child: GestureDetector(
-                        onTap: (_adding || _added) ? null : _quickAdd,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          height: 36,
-                          decoration: BoxDecoration(
-                            gradient: _added
-                              ? null
-                              : const LinearGradient(
-                                  begin: Alignment.centerRight,
-                                  end: Alignment.centerLeft,
-                                  colors: [Color(0xFFE8711A), Color(0xFFC85E10)],
-                                ),
-                            color: _added ? AppColors.success : null,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [BoxShadow(
-                              color: (_added ? AppColors.success : AppColors.orange).withValues(alpha: 0.30),
-                              blurRadius: 8, offset: const Offset(0, 3),
-                            )],
-                          ),
-                          child: Center(
-                            child: _adding
-                              ? const SizedBox(
-                                  width: 16, height: 16,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      _added ? Icons.check_circle_outline_rounded : Icons.add_shopping_cart_rounded,
-                                      color: Colors.white, size: 15,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _added ? s.addedToCartShort : s.addToCart,
-                                      style: const TextStyle(
-                                        color: Colors.white, fontSize: 11,
-                                        fontWeight: FontWeight.w800, fontFamily: 'Cairo',
-                                      )),
-                                  ],
-                                ),
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    Container(
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(s.outOfStock,
-                        style: const TextStyle(
-                          color: AppColors.grayLight, fontSize: 11,
-                          fontWeight: FontWeight.w700, fontFamily: 'Cairo',
-                        )),
-                    ),
-                ],
+  /// 44×44 tap target around a 20px icon — the old one was a 30×30 box.
+  Widget _wishButton(BuildContext context, dynamic s) {
+    return Semantics(
+      button: true,
+      label: _wished ? s.removeFromWishlist : s.addToWishlist,
+      child: InkResponse(
+        onTap: _toggleWish,
+        radius: AppSize.tap / 2,
+        child: SizedBox(
+          width: AppSize.tap, height: AppSize.tap,
+          child: Center(
+            child: Container(
+              width: 32, height: 32,
+              decoration: BoxDecoration(
+                color: context.card.withValues(alpha: 0.92),
+                shape: BoxShape.circle,
+                boxShadow: AppElevation.low(context.isDark),
+              ),
+              child: Icon(
+                _wished ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                size: 18,
+                color: _wished ? AppColors.danger : context.muted,
               ),
             ),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Facts ──────────────────────────────────────────────────────────────
+
+  /// One star and a number, not five icons. Five stars took a third of the
+  /// tile's width to say what "4.5" says in four characters.
+  Widget _rating(BuildContext context, Product p) {
+    if (p.ratingAvg <= 0) return const SizedBox.shrink();
+    return Row(children: [
+      const Icon(Icons.star_rounded, size: 14, color: AppColors.amber),
+      const SizedBox(width: AppSpace.xs),
+      Text(p.ratingAvg.toStringAsFixed(1), style: AppType.micro.on(context.text)),
+      if (p.reviewsCount > 0) ...[
+        const SizedBox(width: AppSpace.xs),
+        Text('(${p.reviewsCount})', style: AppType.micro.on(context.inkSubtle)),
+      ],
+    ]);
+  }
+
+  Widget _priceRow(BuildContext context, Product p) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Flexible(
+          child: Text('${p.price.toStringAsFixed(0)} ₪',
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: AppType.price.on(context.text)),
+        ),
+        if (p.comparePrice != null) ...[
+          const SizedBox(width: AppSpace.sm),
+          Text('${p.comparePrice!.toStringAsFixed(0)} ₪',
+            style: AppType.caption
+                .on(context.inkSubtle)
+                .copyWith(decoration: TextDecoration.lineThrough)),
+        ],
+      ]);
+  }
+
+  /// Replaces the "⚠ 3" chip *and* the progress bar with one readable line.
+  /// A 3px bar could not say how many were left; this can.
+  Widget _stockNote(BuildContext context, Product p, dynamic s) {
+    final q = p.stockQuantity;
+    if (!p.inStock || q == null || q <= 0 || q > 5) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.xs),
+      child: Text(s.onlyLeft(q), style: AppType.micro.on(AppColors.danger)),
+    );
+  }
+
+  // ── Action ─────────────────────────────────────────────────────────────
+
+  Widget _addButton(BuildContext context, Product p, dynamic s) {
+    if (!p.inStock) {
+      return Container(
+        height: AppSize.tap,
+        decoration: BoxDecoration(color: context.plate, borderRadius: AppShape.rMd),
+        alignment: Alignment.center,
+        child: Text(s.outOfStock, style: AppType.button.on(context.inkSubtle)),
+      );
+    }
+
+    final busy = _adding || _added;
+    return Semantics(
+      button: true,
+      enabled: !busy,
+      child: Material(
+        color: _added ? AppColors.success : context.accent,
+        borderRadius: AppShape.rMd,
+        child: InkWell(
+          onTap: busy ? null : _quickAdd,
+          borderRadius: AppShape.rMd,
+          child: SizedBox(
+            height: AppSize.tap,
+            child: Center(
+              child: _adding
+                  ? const SizedBox(width: 18, height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(_added ? Icons.check_rounded : Icons.add_shopping_cart_rounded,
+                        color: Colors.white, size: 17),
+                      const SizedBox(width: AppSpace.sm),
+                      Flexible(
+                        child: Text(_added ? s.addedToCartShort : s.addToCart,
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: AppType.button.on(Colors.white)),
+                      ),
+                    ]),
+            ),
+          ),
         ),
       ),
     );
@@ -393,10 +357,10 @@ class _ImagePlaceholder extends StatelessWidget {
   const _ImagePlaceholder();
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFFF8F9FA),
+    return ColoredBox(
+      color: context.plate,
       child: Center(
-        child: Icon(Icons.image_outlined, color: Colors.grey.shade300, size: 48),
+        child: Icon(Icons.image_outlined, color: context.inkSubtle, size: 40),
       ),
     );
   }

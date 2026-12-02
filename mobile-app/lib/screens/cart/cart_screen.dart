@@ -9,6 +9,7 @@ import '../../providers/locale_provider.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/theme_ext.dart';
+import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/guest_wall.dart';
 import '../checkout/checkout_screen.dart';
@@ -51,10 +52,7 @@ class _CartScreenState extends State<CartScreen> {
         // ── Header ──────────────────────────────────────────────
         Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [AppColors.blueDark, AppColors.blue],
-            ),
+            color: AppColors.blue,
           ),
           child: SafeArea(
             bottom: false,
@@ -65,7 +63,7 @@ class _CartScreenState extends State<CartScreen> {
                   Text(
                     s.cartTitle,
                     style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.w900,
+                      fontSize: 20, fontWeight: FontWeight.w700,
                       fontFamily: 'Cairo', color: Colors.white,
                     ),
                   ),
@@ -93,7 +91,7 @@ class _CartScreenState extends State<CartScreen> {
                         '${cart.items.length}',
                         style: const TextStyle(
                           color: Colors.white, fontSize: 13,
-                          fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                          fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                         ),
                       ),
                     ]),
@@ -182,7 +180,7 @@ class _CartScreenState extends State<CartScreen> {
                   Text(
                     '${((cart.totals['total'] as num?)?.toDouble() ?? 0).toStringAsFixed(0)} ₪',
                     style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w900,
+                      fontSize: 18, fontWeight: FontWeight.w700,
                       color: AppColors.blueDark, fontFamily: 'Cairo',
                     ),
                   ),
@@ -192,26 +190,16 @@ class _CartScreenState extends State<CartScreen> {
                 onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const CheckoutScreen())),
                 child: Container(
-                  height: 54,
+                  height: AppSize.button,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.centerRight, end: Alignment.centerLeft,
-                      colors: [AppColors.blue, AppColors.blueDark],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [BoxShadow(
-                      color: AppColors.blue.withValues(alpha: 0.35),
-                      blurRadius: 20, offset: const Offset(0, 8),
-                    )],
+                    color: AppColors.orange,
+                    borderRadius: AppShape.rMd,
                   ),
                   alignment: Alignment.center,
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text(
                       s.checkout,
-                      style: const TextStyle(
-                        color: Colors.white, fontSize: 15,
-                        fontWeight: FontWeight.w900, fontFamily: 'Cairo',
-                      ),
+                      style: AppType.button.on(Colors.white),
                     ),
                     const SizedBox(width: 8),
                     const Icon(Icons.arrow_back, color: Colors.white, size: 18),
@@ -265,7 +253,7 @@ class _CartItemCard extends StatelessWidget {
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
           color: AppColors.danger,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppShape.md),
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white, size: 26),
       ),
@@ -275,7 +263,7 @@ class _CartItemCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: context.card,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppShape.md),
           boxShadow: AppShadows.card,
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -328,7 +316,7 @@ class _CartItemCard extends StatelessWidget {
                 '${(item['price'] as num).toStringAsFixed(0)} ₪',
                 style: const TextStyle(
                   color: AppColors.blue, fontSize: 16,
-                  fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                  fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                 ),
               ),
               const Spacer(),
@@ -346,7 +334,7 @@ class _CartItemCard extends StatelessWidget {
                       alignment: Alignment.center,
                       child: const Text('−', style: TextStyle(
                         color: AppColors.blue, fontSize: 18,
-                        fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                        fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                       )),
                     ),
                   ),
@@ -356,7 +344,7 @@ class _CartItemCard extends StatelessWidget {
                       '${item['qty']}',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w900,
+                        fontSize: 14, fontWeight: FontWeight.w700,
                         fontFamily: 'Cairo', color: context.text,
                       ),
                     ),
@@ -368,7 +356,7 @@ class _CartItemCard extends StatelessWidget {
                       alignment: Alignment.center,
                       child: const Text('+', style: TextStyle(
                         color: AppColors.blue, fontSize: 18,
-                        fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                        fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                       )),
                     ),
                   ),
@@ -394,7 +382,7 @@ class _CouponBox extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: context.card,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppShape.md),
         boxShadow: AppShadows.card,
       ),
       child: Row(children: [
@@ -403,7 +391,7 @@ class _CouponBox extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: context.isDark ? AppColors.darkBg : AppColors.grayBg,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: TextField(
               controller: controller,
@@ -424,7 +412,7 @@ class _CouponBox extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.blue,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               s.apply,
@@ -455,7 +443,7 @@ class _SummaryBox extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.card,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppShape.md),
         boxShadow: AppShadows.card,
       ),
       child: Column(children: [
@@ -477,7 +465,7 @@ class _SummaryBox extends StatelessWidget {
           Text(
             s.total,
             style: const TextStyle(
-              fontSize: 14, fontWeight: FontWeight.w900,
+              fontSize: 14, fontWeight: FontWeight.w700,
               fontFamily: 'Cairo', color: AppColors.text,
             ),
           ),
@@ -485,7 +473,7 @@ class _SummaryBox extends StatelessWidget {
           Text(
             '${total.toStringAsFixed(0)} ₪',
             style: const TextStyle(
-              fontSize: 20, fontWeight: FontWeight.w900,
+              fontSize: 20, fontWeight: FontWeight.w700,
               color: AppColors.blue, fontFamily: 'Cairo',
             ),
           ),

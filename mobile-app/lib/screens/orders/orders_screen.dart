@@ -4,6 +4,7 @@ import '../../models/order.dart';
 import '../../providers/locale_provider.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 import 'order_detail_screen.dart';
 
 class OrdersScreen extends StatefulWidget {
@@ -77,7 +78,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        borderRadius: BorderRadius.circular(AppShape.md),
                         boxShadow: AppShadows.card,
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -97,7 +98,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                             Text(
                               '#${o.orderNumber}',
                               style: const TextStyle(
-                                fontWeight: FontWeight.w900, color: AppColors.blueDark,
+                                fontWeight: FontWeight.w700, color: AppColors.blueDark,
                                 fontFamily: 'Cairo', fontSize: 14,
                               ),
                             ),
@@ -140,7 +141,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                           Text(
                             '${o.total.toStringAsFixed(2)} ₪',
                             style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w900,
+                              fontSize: 16, fontWeight: FontWeight.w700,
                               color: AppColors.orange, fontFamily: 'Cairo',
                             ),
                           ),

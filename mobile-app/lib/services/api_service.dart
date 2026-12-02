@@ -1,4 +1,6 @@
 import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../l10n/app_strings.dart';
 import '../providers/locale_provider.dart';
 import 'package:dio/dio.dart';
@@ -16,7 +18,12 @@ class ApiService {
       headers: {
         'Accept': 'application/json',
         'X-App-Source': 'app',
-        'User-Agent': '${ApiConfig.appUaToken} (${Platform.operatingSystem})',
+        // Browsers forbid scripts from setting User-Agent, so sending it
+        // makes every request fail outright on a web build (which is how
+        // the UI gets previewed). X-App-Source already identifies the app
+        // to the backend's visit tracker.
+        if (!kIsWeb)
+          'User-Agent': '${ApiConfig.appUaToken} (${Platform.operatingSystem})',
       },
       validateStatus: (s) => s != null && s < 500,
     ));

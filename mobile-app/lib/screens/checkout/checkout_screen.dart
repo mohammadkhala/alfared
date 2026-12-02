@@ -432,7 +432,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.orange),
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 icon: const Icon(Icons.bookmark_border_rounded, color: AppColors.orange, size: 18),
                 label: Text(s.pickSavedAddress,
@@ -531,7 +531,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 groupValue: _payment,
                 onChanged: (v) => setState(() => _payment = v!),
                 title: Row(children: [
-                  const Text('💵 ', style: TextStyle(fontSize: 18)),
+                  const Icon(Icons.payments_outlined, size: 20),
+                  const SizedBox(width: 8),
                   Text(s.cod,
                       style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
                 ]),
@@ -548,7 +549,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 groupValue: _payment,
                 onChanged: (v) => setState(() => _payment = v!),
                 title: Row(children: [
-                  const Text('💳 ', style: TextStyle(fontSize: 18)),
+                  const Icon(Icons.credit_card_rounded, size: 20),
+                  const SizedBox(width: 8),
                   Text(s.payCardTitle,
                       style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
                 ]),
@@ -565,7 +567,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: context.card,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
             child: Column(children: [
@@ -607,12 +609,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
     decoration: BoxDecoration(
       color: context.card,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12, offset: const Offset(0, 3))],
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(title, style: const TextStyle(
-        fontSize: 13, fontWeight: FontWeight.w900,
+        fontSize: 13, fontWeight: FontWeight.w700,
         color: Color(0xFF1B3B8C), fontFamily: 'Cairo', letterSpacing: 0.2,
       )),
       const SizedBox(height: 4),
@@ -639,12 +641,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         Text(label, style: TextStyle(
           color: color ?? AppColors.gray, fontFamily: 'Cairo',
           fontSize: grand ? 16 : 13,
-          fontWeight: grand ? FontWeight.w900 : FontWeight.w500,
+          fontWeight: grand ? FontWeight.w700 : FontWeight.w500,
         )),
         const Spacer(),
         Text('$prefix${v.toStringAsFixed(2)} ₪', style: TextStyle(
           color: color ?? (grand ? AppColors.orange : AppColors.text),
-          fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+          fontWeight: FontWeight.w700, fontFamily: 'Cairo',
           fontSize: grand ? 20 : 13,
         )),
       ]),

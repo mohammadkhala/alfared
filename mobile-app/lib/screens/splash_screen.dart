@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../l10n/app_strings.dart';
 import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/cart_provider.dart';
@@ -104,10 +103,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         // Background gradient
         Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0xFF0F2660), AppColors.blue, Color(0xFF2448A8)],
-            ),
+            // Flat brand blue, matching the home and account headers. The
+            // decorative circles still give the screen depth.
+            color: AppColors.blue,
           ),
         ),
 
@@ -124,11 +122,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 scale: CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(20),
                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 32, offset: const Offset(0, 16))],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(20),
                     child: _remoteLogo == null
                         // No cached remote logo yet — show the bundled one.
                         ? Image.asset(
@@ -169,7 +167,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
               Text(s.brandTagline,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
               const SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 28),

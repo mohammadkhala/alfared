@@ -107,21 +107,18 @@ class _RewardsScreenState extends State<RewardsScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft, end: Alignment.bottomRight,
-                colors: [AppColors.blueDark, AppColors.blue],
-              ),
-              borderRadius: BorderRadius.circular(22),
+              color: AppColors.blue,
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const Text('🌟', style: TextStyle(fontSize: 28)),
+                const Icon(Icons.event_available_rounded, size: 24, color: Colors.white),
                 const SizedBox(width: 10),
                 Text(
                   s.dailyCheckin,
                   style: const TextStyle(
                     color: Colors.white, fontSize: 17,
-                    fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                    fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                   ),
                 ),
               ]),
@@ -147,7 +144,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                         color: filled
                           ? (isBonus ? AppColors.orange : Colors.white)
                           : Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -156,7 +153,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                           color: filled
                             ? (isBonus ? Colors.white : AppColors.blue)
                             : Colors.white,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           fontFamily: 'Cairo', fontSize: 14,
                         ),
                       ),
@@ -201,22 +198,19 @@ class _RewardsScreenState extends State<RewardsScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft, end: Alignment.bottomRight,
-                colors: [AppColors.orange, AppColors.orangeDark],
-              ),
-              borderRadius: BorderRadius.circular(22),
+              color: AppColors.orange,
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const Text('🎁', style: TextStyle(fontSize: 28)),
+                const Icon(Icons.card_giftcard_rounded, size: 24, color: Colors.white),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     s.inviteFriend,
                     style: const TextStyle(
                       color: Colors.white, fontSize: 17,
-                      fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                      fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                     ),
                   ),
                 ),
@@ -237,7 +231,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(children: [
                     Expanded(
@@ -245,7 +239,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                         code,
                         style: const TextStyle(
                           color: AppColors.orangeDark, fontSize: 22,
-                          fontWeight: FontWeight.w900, fontFamily: 'Cairo', letterSpacing: 4,
+                          fontWeight: FontWeight.w700, fontFamily: 'Cairo', letterSpacing: 4,
                         ),
                       ),
                     ),
@@ -288,12 +282,12 @@ class _RewardsScreenState extends State<RewardsScreen> {
                       '$invited',
                       style: const TextStyle(
                         color: Colors.white, fontSize: 20,
-                        fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                        fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                       ),
                     ),
                     Text(
                       s.invitation,
-                      style: const TextStyle(color: Colors.white70, fontSize: 10, fontFamily: 'Cairo'),
+                      style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'Cairo'),
                     ),
                   ]),
                 ),

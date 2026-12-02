@@ -332,6 +332,16 @@ class S {
   String get topTierMsg        => _t('topTierMsg');
   String get ordersCountLabel  => _t('ordersCountLabel');
   String get wishlistLabel     => _t('wishlistLabel');
+  String get addToWishlist     => _t('addToWishlist');
+  String get close             => _t('close');
+  String get tapToZoom         => _t('tapToZoom');
+  String get watchVideo        => _t('watchVideo');
+  String get productVideo      => _t('productVideo');
+  String get videoUnavailable  => _t('videoUnavailable');
+  String get removeFromWishlist=> _t('removeFromWishlist');
+
+  /// "Only N left" — the product card's single stock line.
+  String onlyLeft(int n) => _t('onlyLeft').replaceFirst('{n}', '$n');
   String get pointsShortLabel  => _t('pointsShortLabel');
   String get loyaltyPointsCard => _t('loyaltyPointsCard');
 
@@ -753,6 +763,14 @@ class AppStrings {
     'topTierMsg':         {'ar': 'أنت في أعلى مستوى!',    'he': 'אתה ברמה הגבוהה ביותר!', 'en': 'You\'re at the top tier!'},
     'ordersCountLabel':   {'ar': 'طلب',                    'he': 'הזמנות',                'en': 'orders'},
     'wishlistLabel':      {'ar': 'مفضلة',                  'he': 'מועדפים',               'en': 'saved'},
+    'addToWishlist':      {'ar': 'أضف إلى المفضلة',        'he': 'הוסף למועדפים',          'en': 'Add to wishlist'},
+    'close':              {'ar': 'إغلاق',                  'he': 'סגירה',                  'en': 'Close'},
+    'tapToZoom':          {'ar': 'اضغط للتكبير',           'he': 'הקש להגדלה',             'en': 'Tap to zoom'},
+    'watchVideo':         {'ar': 'شاهد الفيديو',           'he': 'צפה בסרטון',             'en': 'Watch video'},
+    'productVideo':       {'ar': 'فيديو المنتج',           'he': 'סרטון המוצר',            'en': 'Product video'},
+    'videoUnavailable':   {'ar': 'تعذّر تشغيل الفيديو',     'he': 'לא ניתן לנגן את הסרטון', 'en': 'The video could not be played'},
+    'removeFromWishlist': {'ar': 'إزالة من المفضلة',       'he': 'הסר מהמועדפים',          'en': 'Remove from wishlist'},
+    'onlyLeft':           {'ar': 'باقي {n} فقط',           'he': 'נותרו {n} בלבד',         'en': 'Only {n} left'},
     'pointsShortLabel':   {'ar': 'نقطة',                   'he': 'נקודות',                'en': 'pts'},
     'loyaltyPointsCard':  {'ar': 'نقاط الولاء',            'he': 'נקודות נאמנות',         'en': 'Loyalty Points'},
     'toReachTierBase':    {'ar': 'للوصول لـ%s',  'he': 'להגיע ל-%s',     'en': 'to reach %s'},
@@ -815,7 +833,6 @@ class AppStrings {
     'deleteAccountFail':    {'ar': 'حدث خطأ، حاول مجدداً',             'he': 'שגיאה, נסה שוב',                    'en': 'An error occurred, please try again'},
 
     // ── language picker ──────────────────────────────────────────
-    'chooseLanguage':       {'ar': 'اختر لغتك',                         'he': 'בחר שפה',                           'en': 'Choose Your Language'},
 
     // ── home marquee + flash sale + loyalty card ────────────────
     'marqueeText':        {

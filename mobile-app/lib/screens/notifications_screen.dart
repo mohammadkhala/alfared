@@ -5,6 +5,7 @@ import '../models/order.dart';
 import '../providers/locale_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
 import 'orders/order_detail_screen.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -77,10 +78,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         // ── Header ──────────────────────────────────────────────
         Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [AppColors.blueDark, AppColors.blue],
-            ),
+            color: AppColors.blue,
           ),
           padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 10, 16, 16),
           child: Row(children: [
@@ -100,7 +98,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Text(
                 s.notifications,
                 style: const TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w900,
+                  fontSize: 18, fontWeight: FontWeight.w700,
                   fontFamily: 'Cairo', color: Colors.white,
                 ),
               ),
@@ -116,7 +114,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   '${_orders.length}',
                   style: const TextStyle(
                     color: Colors.white, fontSize: 13,
-                    fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                    fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                   ),
                 ),
               ),
@@ -147,7 +145,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                            borderRadius: BorderRadius.circular(AppShape.md),
                             boxShadow: AppShadows.card,
                           ),
                           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -156,7 +154,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               width: 48, height: 48,
                               decoration: BoxDecoration(
                                 color: color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               alignment: Alignment.center,
                               child: Icon(_iconFor(o.status), color: color, size: 24),
@@ -167,7 +165,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               Text(
                                 _titleFor(o.status, s),
                                 style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w900,
+                                  fontSize: 14, fontWeight: FontWeight.w700,
                                   fontFamily: 'Cairo', color: AppColors.text,
                                   height: 1.3,
                                 ),
@@ -178,7 +176,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: color.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(6),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     '#${o.orderNumber}',
@@ -193,7 +191,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   '${o.total.toStringAsFixed(0)} ₪',
                                   style: const TextStyle(
                                     fontSize: 13, color: AppColors.blueDark,
-                                    fontFamily: 'Cairo', fontWeight: FontWeight.w900,
+                                    fontFamily: 'Cairo', fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ]),
@@ -231,14 +229,14 @@ class _Empty extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(
             width: 100, height: 100,
-            decoration: BoxDecoration(color: AppColors.blueLight, borderRadius: BorderRadius.circular(28)),
+            decoration: BoxDecoration(color: AppColors.blueLight, borderRadius: BorderRadius.circular(20)),
             child: const Icon(Icons.notifications_none_rounded, size: 52, color: AppColors.blue),
           ),
           const SizedBox(height: 20),
           Text(
             s.noNotifications,
             style: const TextStyle(
-              fontSize: 18, fontWeight: FontWeight.w900,
+              fontSize: 18, fontWeight: FontWeight.w700,
               color: AppColors.blueDark, fontFamily: 'Cairo',
             ),
           ),

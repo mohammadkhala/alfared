@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 import '../../widgets/guest_wall.dart';
 import '../products/product_detail_screen.dart';
 
@@ -84,12 +85,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      borderRadius: BorderRadius.circular(AppShape.md),
                       boxShadow: AppShadows.card,
                     ),
                     child: Row(children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         child: SizedBox(
                           width: 74, height: 74,
                           child: ImageHelper.cleanUrl(p['image']) != null
@@ -118,7 +119,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                             Text(
                               '${(p['price'] as num).toStringAsFixed(2)} ₪',
                               style: const TextStyle(
-                                color: AppColors.orange, fontWeight: FontWeight.w900,
+                                color: AppColors.orange, fontWeight: FontWeight.w700,
                                 fontFamily: 'Cairo', fontSize: 15,
                               ),
                             ),

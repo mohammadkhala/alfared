@@ -9,6 +9,7 @@ import '../../providers/locale_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 import '../../theme/theme_ext.dart';
 import '../../widgets/brand_icon.dart';
 import '../../widgets/guest_wall.dart';
@@ -75,7 +76,7 @@ class _AccountScreenState extends State<AccountScreen> {
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(s.deleteAccountTitle,
-          style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900,
+          style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700,
               fontSize: 16, color: AppColors.danger)),
         content: Text(s.deleteAccountMsg,
           style: const TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.text, height: 1.6)),
@@ -141,7 +142,7 @@ class _AccountScreenState extends State<AccountScreen> {
               key: formKey,
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text(s.editProfile, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: AppColors.blueDark)),
+                  Text(s.editProfile, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: AppColors.blueDark)),
                   const Spacer(),
                   GestureDetector(onTap: () => Navigator.pop(ctx), child: const Icon(Icons.close, color: AppColors.gray)),
                 ]),
@@ -228,40 +229,51 @@ class _AccountScreenState extends State<AccountScreen> {
         child: ListView(padding: const EdgeInsets.only(bottom: 100), children: [
           // ── Hero ──
           Container(
-            padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 16, 16, 20),
+            padding: EdgeInsets.fromLTRB(
+              AppSpace.lg, MediaQuery.of(context).padding.top + AppSpace.lg,
+              AppSpace.lg, AppSpace.xl),
             decoration: const BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.blueDark, AppColors.blue]),
-              borderRadius: BorderRadius.only(bottomLeft: Radius.circular(28), bottomRight: Radius.circular(28)),
+              color: AppColors.blue,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppShape.lg)),
             ),
             child: Column(children: [
               Row(children: [
                 Container(
                   width: 58, height: 58,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))]),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: AppShape.rMd),
                   alignment: Alignment.center,
                   child: Text(u.name.isNotEmpty ? u.name[0].toUpperCase() : 'A',
-                    style: const TextStyle(color: AppColors.orange, fontSize: 26, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                    style: AppType.display.on(Colors.white)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(u.name, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
-                  Text(u.email, style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'Cairo')),
+                  Text(u.name,
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppType.title.on(Colors.white)),
+                  Text(u.email,
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppType.caption.on(Colors.white.withValues(alpha: 0.72))),
                   const SizedBox(height: 4),
                   _TierBadge(tierKey: u.tierKey, emoji: tierEmoji, label: tierLabel),
                 ])),
-                GestureDetector(
-                  onTap: () => _showEditProfile(context, u),
-                  child: Container(
-                    width: 32, height: 32,
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.edit_outlined, color: Colors.white, size: 14),
+                Semantics(
+                  button: true,
+                  label: s.editProfile,
+                  child: InkResponse(
+                    onTap: () => _showEditProfile(context, u),
+                    radius: AppSize.tap / 2,
+                    child: const SizedBox(
+                      width: AppSize.tap, height: AppSize.tap,
+                      child: Icon(Icons.edit_outlined, color: Colors.white, size: 20),
+                    ),
                   ),
                 ),
               ]),
               const SizedBox(height: 16),
               Container(
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
                 child: Row(children: [
                   _StatCell(value: '$_ordersCount',   label: s.ordersCountLabel),
                   _StatDivider(),
@@ -292,21 +304,21 @@ class _AccountScreenState extends State<AccountScreen> {
             margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.orange, AppColors.orangeDark]),
-              borderRadius: BorderRadius.circular(AppRadius.xl),
+              color: AppColors.orange,
+              borderRadius: BorderRadius.circular(AppShape.md),
             ),
             child: Row(children: [
-              const Text('🏆', style: TextStyle(fontSize: 22)),
+              const Icon(Icons.workspace_premium_rounded, size: 22, color: Colors.white),
               const SizedBox(width: 10),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.loyaltyPointsCard, style: const TextStyle(color: Colors.white70, fontSize: 10, fontFamily: 'Cairo')),
-                Text('$balance ${s.pointsShortLabel}', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                Text(s.loyaltyPointsCard, style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'Cairo')),
+                Text('$balance ${s.pointsShortLabel}', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
               ]),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
-                child: Text('= ${valueIls.toStringAsFixed(0)} ₪', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
+                child: Text('= ${valueIls.toStringAsFixed(0)} ₪', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
               ),
             ]),
           ),
@@ -315,7 +327,7 @@ class _AccountScreenState extends State<AccountScreen> {
           const SizedBox(height: 12),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadows.card),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
             child: Column(children: [
               _MenuItem(icon: '📦', iconBg: AppColors.blueLight, label: s.myOrders, badge: _ordersCount > 0 ? '$_ordersCount' : null,
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersScreen()))),
@@ -347,9 +359,9 @@ class _AccountScreenState extends State<AccountScreen> {
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadows.card),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.followUs, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: AppColors.text)),
+              Text(s.followUs, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: AppColors.text)),
               const SizedBox(height: 12),
               Builder(builder: (context) {
                 const wa = Color(0xFF25D366);
@@ -383,7 +395,7 @@ class _AccountScreenState extends State<AccountScreen> {
           const SizedBox(height: 12),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadows.card),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
             child: Column(children: [
               _MenuItem(
                 icon: '🔒',
@@ -411,7 +423,7 @@ class _AccountScreenState extends State<AccountScreen> {
           const SizedBox(height: 12),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadows.card),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
             child: Column(children: [
               _MenuItem(icon: '💬', iconBg: AppColors.successLight, label: s.contactWhatsapp, onTap: () async {
                 final url = Uri.parse('https://wa.me/970598191312');
@@ -442,7 +454,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -451,7 +463,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   const Text('mohammad khallaf',
                     style: TextStyle(
                       color: AppColors.orange, fontFamily: 'Cairo',
-                      fontSize: 13, fontWeight: FontWeight.w900,
+                      fontSize: 13, fontWeight: FontWeight.w700,
                     )),
                   const SizedBox(width: 6),
                   Icon(Icons.chat_bubble, size: 13, color: AppColors.success.withValues(alpha: 0.9)),
@@ -482,8 +494,8 @@ class _StatCell extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Column(children: [
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
-          Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9, fontFamily: 'Cairo')),
+          Text(value, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
+          Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'Cairo')),
         ]),
       ),
     );
@@ -521,8 +533,8 @@ class _MenuItem extends StatelessWidget {
           if (badge != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(10)),
-              child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+              decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(8)),
+              child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
             ),
           const SizedBox(width: 6),
           const Icon(Icons.chevron_left, color: AppColors.border, size: 18),
@@ -586,7 +598,7 @@ class _TierBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(color: _color, borderRadius: BorderRadius.circular(20)),
       child: Text('$emoji $label',
-        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
     );
   }
 }
@@ -634,7 +646,7 @@ class _TierProgressCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppShape.md),
         boxShadow: AppShadows.card,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -642,19 +654,19 @@ class _TierProgressCard extends StatelessWidget {
           Text(tierEmoji, style: const TextStyle(fontSize: 22)),
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.currentLevel, style: const TextStyle(color: AppColors.gray, fontSize: 10, fontFamily: 'Cairo')),
+            Text(s.currentLevel, style: const TextStyle(color: AppColors.gray, fontSize: 11, fontFamily: 'Cairo')),
             Text(tierLabel,
-              style: TextStyle(color: _barColor, fontSize: 15, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+              style: TextStyle(color: _barColor, fontSize: 15, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
           ]),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: _barColor.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text('${totalSpent.toStringAsFixed(0)} ₪ ${s.spendingLabel}',
-              style: TextStyle(color: _barColor, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+              style: TextStyle(color: _barColor, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
           ),
         ]),
         const SizedBox(height: 12),
@@ -664,7 +676,7 @@ class _TierProgressCard extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
           FractionallySizedBox(
@@ -672,8 +684,8 @@ class _TierProgressCard extends StatelessWidget {
             child: Container(
               height: 8,
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [_barColor.withValues(alpha: 0.7), _barColor]),
-                borderRadius: BorderRadius.circular(6),
+                color: _barColor,
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
           ),
@@ -682,18 +694,18 @@ class _TierProgressCard extends StatelessWidget {
         if (isMax)
           Row(children: [
             Text('$tierEmoji ${s.topTierMsg}',
-              style: TextStyle(color: _barColor, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+              style: TextStyle(color: _barColor, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
           ])
         else
           Row(children: [
             Text(s.remainingAmount(amountToNext.toStringAsFixed(0)),
-              style: const TextStyle(color: AppColors.gray, fontSize: 9, fontFamily: 'Cairo')),
+              style: const TextStyle(color: AppColors.gray, fontSize: 11, fontFamily: 'Cairo')),
             const SizedBox(width: 4),
             Text(s.toReachTier(nextEmoji ?? '', nextLabel ?? ''),
-              style: TextStyle(color: _barColor, fontSize: 9, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+              style: TextStyle(color: _barColor, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
             const Spacer(),
             Text('${(tierProgress * 100).round()}%',
-              style: const TextStyle(color: AppColors.gray, fontSize: 9, fontFamily: 'Cairo')),
+              style: const TextStyle(color: AppColors.gray, fontSize: 11, fontFamily: 'Cairo')),
           ]),
         // Tier roadmap
         const SizedBox(height: 12),
@@ -728,9 +740,9 @@ class _TierStep extends StatelessWidget {
       Text(emoji, style: TextStyle(fontSize: active ? 20 : 16)),
       Text(label,
         style: TextStyle(
-          fontSize: 8,
+          fontSize: 11,
           fontFamily: 'Cairo',
-          fontWeight: active ? FontWeight.w900 : FontWeight.w600,
+          fontWeight: active ? FontWeight.w700 : FontWeight.w600,
           color: active ? AppColors.blue : AppColors.gray,
         )),
       Text('$min ₪',
@@ -767,13 +779,13 @@ class _SocialBtn extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: stroke),
           ),
           child: Column(children: [
             icon,
             const SizedBox(height: 6),
-            Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, fontFamily: 'Cairo', color: color)),
+            Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo', color: color)),
           ]),
         ),
       ),

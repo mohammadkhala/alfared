@@ -28,12 +28,8 @@ class GuestWall extends StatelessWidget {
               Container(
                 width: 96, height: 96,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.blueDark, AppColors.blue],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(28),
+                  color: AppColors.blue,
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: AppShadows.elevated,
                 ),
                 child: Icon(icon, color: Colors.white, size: 44),
@@ -45,7 +41,7 @@ class GuestWall extends StatelessWidget {
                 s.guestLoginTitle,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w900,
+                  fontSize: 20, fontWeight: FontWeight.w700,
                   color: AppColors.blueDark, fontFamily: 'Cairo',
                 ),
               ),
@@ -80,7 +76,7 @@ class GuestWall extends StatelessWidget {
                   child: Text(
                     s.login,
                     style: const TextStyle(
-                      fontFamily: 'Cairo', fontWeight: FontWeight.w900, fontSize: 15),
+                      fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ),
               ),
@@ -98,13 +94,13 @@ class GuestWall extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     side: const BorderSide(color: AppColors.orange, width: 1.5),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text(
                     s.loginCreate,
                     style: const TextStyle(
                       color: AppColors.orange, fontFamily: 'Cairo',
-                      fontWeight: FontWeight.w900, fontSize: 15,
+                      fontWeight: FontWeight.w700, fontSize: 15,
                     ),
                   ),
                 ),

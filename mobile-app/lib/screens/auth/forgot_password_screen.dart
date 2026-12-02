@@ -150,7 +150,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       backgroundColor: AppColors.grayBg,
       appBar: AppBar(
         title: Text(s.resetPassword,
-          style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900, fontSize: 16)),
+          style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 16)),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -179,7 +179,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               _codeSent ? s.enterCodeAndNewPassword : s.resetPassword,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Cairo', fontWeight: FontWeight.w900,
+                fontFamily: 'Cairo', fontWeight: FontWeight.w700,
                 fontSize: 16, color: AppColors.text,
               ),
             ),
@@ -265,7 +265,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(fontFamily: 'Cairo', fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 8),
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 8),
                 decoration: const InputDecoration(hintText: '——————'),
               ),
               const SizedBox(height: 16),
@@ -317,7 +317,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         color: active ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(8),
         boxShadow: active
             ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6, offset: const Offset(0, 2))]
             : null,
@@ -345,7 +345,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ? const SizedBox(width: 22, height: 22,
               child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
           : Text(label,
-              style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900, fontSize: 15)),
+              style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 15)),
     ),
   );
 }

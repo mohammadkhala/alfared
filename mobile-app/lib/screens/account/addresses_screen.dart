@@ -5,6 +5,7 @@ import '../../l10n/app_strings.dart';
 import '../../providers/locale_provider.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 
 class AddressesScreen extends StatefulWidget {
@@ -92,7 +93,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        borderRadius: BorderRadius.circular(AppShape.md),
                         border: isDefault
                           ? Border.all(color: AppColors.orange, width: 1.5)
                           : null,
@@ -103,7 +104,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                           width: 46, height: 46,
                           decoration: BoxDecoration(
                             color: isDefault ? AppColors.orangeLight : AppColors.blueLight,
-                            borderRadius: BorderRadius.circular(13),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           alignment: Alignment.center,
                           child: Text(
@@ -117,7 +118,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                             Text(
                               a['label']?.toString() ?? s.newAddress,
                               style: const TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w900,
+                                fontSize: 13, fontWeight: FontWeight.w700,
                                 fontFamily: 'Cairo', color: AppColors.text,
                               ),
                             ),
@@ -127,11 +128,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
                                     color: AppColors.orangeLight,
-                                    borderRadius: BorderRadius.circular(6)),
+                                    borderRadius: BorderRadius.circular(8)),
                                 child: Text(
                                   s.defaultTag,
                                   style: const TextStyle(
-                                    color: AppColors.orange, fontSize: 9,
+                                    color: AppColors.orange, fontSize: 11,
                                     fontWeight: FontWeight.w800, fontFamily: 'Cairo',
                                   ),
                                 ),
@@ -172,7 +173,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                 builder: (_) => AlertDialog(
                                   title: Text(s.deleteAddressTitle,
                                       style: const TextStyle(
-                                          fontFamily: 'Cairo', fontWeight: FontWeight.w900)),
+                                          fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
                                   content: Text(s.deleteAddressConfirm,
                                       style: const TextStyle(fontFamily: 'Cairo')),
                                   actions: [

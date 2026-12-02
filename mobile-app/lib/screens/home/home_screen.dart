@@ -13,6 +13,7 @@ import '../../services/api_service.dart';
 import '../../services/recently_viewed_service.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/theme_ext.dart';
+import '../../theme/tokens.dart';
 import '../../providers/locale_provider.dart';
 import '../../utils/greeting.dart';
 import '../../widgets/product_card.dart';
@@ -22,6 +23,7 @@ import '../cart/cart_screen.dart';
 import '../account/rewards_screen.dart';
 import '../products/categories_screen.dart';
 import '../products/products_screen.dart';
+import '../products/product_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -106,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Icon(Icons.wifi_off_rounded, size: 56, color: AppColors.grayLight),
                     const SizedBox(height: 16),
                     Text(s.loadPageError,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: context.text)),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: context.text)),
                     const SizedBox(height: 6),
                     Text(s.checkInternet,
                       textAlign: TextAlign.center,
@@ -137,13 +139,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
 
-                    // 1) Hero carousel
-                    if (_banners.isNotEmpty) _HeroCarousel(banners: _banners),
-                    const SizedBox(height: 18),
-
-                    // 2) Features strip
-                    _FeaturesStrip(),
-                    const SizedBox(height: 20),
+                    // 1) Hero carousel — the store's own ads. It stands where
+                    //    the delivery/authentic/secure strip used to: that strip
+                    //    repeated what every shop claims, while this is the one
+                    //    slot the admin can actually say something in.
+                    if (_banners.isNotEmpty) ...[
+                      _HeroCarousel(banners: _banners),
+                      const SizedBox(height: 20),
+                    ],
 
                     // 3) Categories
                     _SectionHeader(
@@ -165,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _SectionHeader(title: s.sectionRecentlyViewed),
                       const SizedBox(height: 10),
                       SizedBox(
-                        height: 315,
+                        height: ProductCard.heightFor(155),
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -204,7 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _SectionHeader(title: s.sectionNewArrivals),
                       const SizedBox(height: 10),
                       SizedBox(
-                        height: 315,
+                        height: ProductCard.heightFor(155),
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -258,62 +261,57 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [AppColors.blueDark, AppColors.blue],
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(28), bottomRight: Radius.circular(28),
-        ),
+        // Flat brand surface. The diagonal gradient made the header the
+        // loudest thing on a page whose job is to show products.
+        color: AppColors.blue,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppShape.lg)),
       ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.lg, AppSpace.lg),
           child: Column(children: [
             Row(children: [
               // Avatar + greeting
               Container(
-                width: 42, height: 42,
+                width: 40, height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: AppShape.rMd,
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  name != null && name!.isNotEmpty ? name![0].toUpperCase() : '👤',
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'Cairo'),
-                ),
+                child: name != null && name!.isNotEmpty
+                    ? Text(name![0].toUpperCase(), style: AppType.title.on(Colors.white))
+                    : const Icon(Icons.person_outline_rounded, color: Colors.white, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Builder(builder: (_) {
                     final g = Greeting.now(context.read<LocaleProvider>().s);
-                    return Text('${g.text} ${g.emoji}',
-                      style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'Cairo'));
+                    return Text(g.text,
+                      style: AppType.micro.on(Colors.white.withValues(alpha: 0.72)));
                   }),
                   const SizedBox(height: 2),
                   Row(children: [
                     Flexible(
                       child: Text(name ?? context.watch<LocaleProvider>().s.greetingHello,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                        style: AppType.subtitle.on(Colors.white)),
                     ),
                     if (points != null && points! > 0) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.orange.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(20),
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: AppShape.pill,
                         ),
-                        child: Text('⭐ $points',
-                          style: const TextStyle(
-                            color: Colors.white, fontSize: 10,
-                            fontWeight: FontWeight.w800, fontFamily: 'Cairo',
-                          )),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.star_rounded, size: 12, color: AppColors.amber),
+                          const SizedBox(width: 3),
+                          Text('$points', style: AppType.micro.on(Colors.white)),
+                        ]),
                       ),
                     ],
                   ]),
@@ -340,24 +338,20 @@ class _Header extends StatelessWidget {
             GestureDetector(
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductsScreen())),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                height: AppSize.tap,
+                padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.md, 0, AppSpace.sm, 0),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: AppShape.rMd,
                 ),
                 child: Row(children: [
-                  const Icon(Icons.search, color: Colors.white70, size: 18),
-                  const SizedBox(width: 8),
+                  Icon(Icons.search, color: Colors.white.withValues(alpha: 0.8), size: 20),
+                  const SizedBox(width: AppSpace.sm),
                   Expanded(child: Text(
                     context.watch<LocaleProvider>().s.searchHint,
-                    style: const TextStyle(color: Colors.white54, fontSize: 12, fontFamily: 'Cairo'),
+                    style: AppType.body.on(Colors.white.withValues(alpha: 0.72)),
                   )),
-                  Container(
-                    width: 30, height: 30,
-                    decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(9)),
-                    child: const Icon(Icons.tune, color: Colors.white, size: 14),
-                  ),
+                  Icon(Icons.tune_rounded, color: Colors.white.withValues(alpha: 0.8), size: 20),
                 ]),
               ),
             ),
@@ -399,7 +393,7 @@ class _HeaderIcon extends StatelessWidget {
               border: Border.all(color: AppColors.blueDark, width: 2),
             ),
             alignment: Alignment.center,
-            child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+            child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
           )),
       ]),
     );
@@ -457,10 +451,7 @@ class _PulsingBellState extends State<_PulsingBell> with SingleTickerProviderSta
                 color: AppColors.orange,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.blueDark, width: 1.5),
-                boxShadow: [BoxShadow(
-                  color: AppColors.orange.withValues(alpha: 0.6),
-                  blurRadius: 4,
-                )],
+
               ),
             ),
           ),
@@ -581,90 +572,136 @@ class _HeroCarouselState extends State<_HeroCarousel> {
   }
 }
 
+/// One slide in the home carousel — the store's own ad.
+///
+/// It has to stay readable for whatever the admin uploads: a full-bleed
+/// photo, or no photo at all. So the text sits on a dark plate that is the
+/// background when there is no image and a scrim when there is, and the
+/// whole card is a tap target that follows the slide's link.
 class _HeroBannerCard extends StatelessWidget {
   const _HeroBannerCard({required this.banner});
   final AppBanner banner;
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(colors: [AppColors.blueDark, AppColors.blue]),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(children: [
-        if (banner.image != null)
-          Positioned.fill(child: CachedNetworkImage(imageUrl: banner.image!, fit: BoxFit.cover)),
-        Positioned.fill(child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter, end: Alignment.topCenter,
-              colors: [Colors.black.withValues(alpha: 0.72), Colors.transparent],
-            ),
-          ),
-        )),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-            if (banner.badge != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(20)),
-                child: Text(banner.badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
-              ),
-            const SizedBox(height: 8),
-            if (banner.title != null)
-              Text(banner.title!, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
-          ]),
-        ),
-      ]),
-    );
+  void _open(BuildContext context) {
+    final link = banner.link?.trim();
+    if (link == null || link.isEmpty) return;
+
+    // An outside link (a campaign page, WhatsApp) leaves the app.
+    if (link.startsWith('http') && !link.contains('alfared.ps')) {
+      launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
+      return;
+    }
+
+    final uri  = Uri.parse(link.startsWith('http') ? link : 'https://alfared.ps$link');
+    final segs = uri.pathSegments;
+
+    // /product/<slug> → that product. Anything else lands in the catalogue,
+    // narrowed by category when the link names one.
+    if (segs.length >= 2 && (segs[0] == 'product' || segs[0] == 'products') && segs[1].isNotEmpty) {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ProductDetailScreen(slug: segs[1])));
+      return;
+    }
+    if (segs.length >= 2 && (segs[0] == 'category' || segs[0] == 'categories')) {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ProductsScreen(categorySlug: segs[1])));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ProductsScreen(searchQuery: uri.queryParameters['q'])));
   }
-}
-
-// ═══════════════════════════════════════════════
-// FEATURES STRIP
-// ═══════════════════════════════════════════════
-class _FeaturesStrip extends StatelessWidget {
-  static const _icons   = ['🛵', '🔒', '💳'];
-  static const _bgColors = [0xFFEEF2FF, 0xFFECFDF5, 0xFFFFF3E8];
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<LocaleProvider>().s;
-    final titles = [s.featureDelivery, s.featureOriginal, s.featureSecurePay];
+    final tappable = (banner.link?.trim().isNotEmpty ?? false);
+    final hasText  = banner.badge != null || banner.title != null || banner.subtitle != null;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: Row(
-        children: List.generate(3, (i) => Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(right: i == 0 ? 0 : 6, left: i == 2 ? 0 : 6),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: Color(_bgColors[i]),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 8, offset: const Offset(0, 2),
-                )],
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+      child: Semantics(
+        button: tappable,
+        label: banner.title,
+        child: Material(
+          color: AppColors.blue,
+          borderRadius: AppShape.rLg,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: tappable ? () => _open(context) : null,
+            child: Stack(fit: StackFit.expand, children: [
+              if (banner.image != null)
+                CachedNetworkImage(
+                  imageUrl: banner.image!,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                ),
+
+              // Only scrim what the text actually covers, so the artwork
+              // above it stays as the admin uploaded it.
+              if (hasText)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: banner.image == null ? 0.35 : 0.78),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.75],
+                    ),
+                  ),
+                ),
+
+              Padding(
+                padding: const EdgeInsets.all(AppSpace.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (banner.badge != null) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.sm, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.orange,
+                          borderRadius: BorderRadius.circular(AppShape.sm),
+                        ),
+                        child: Text(banner.badge!,
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: AppType.micro.on(Colors.white)),
+                      ),
+                      const SizedBox(height: AppSpace.sm),
+                    ],
+                    if (banner.title != null)
+                      Text(banner.title!,
+                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: AppType.display.on(Colors.white)),
+                    if (banner.subtitle != null) ...[
+                      const SizedBox(height: AppSpace.xs),
+                      Text(banner.subtitle!,
+                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: AppType.caption.on(Colors.white70)),
+                    ],
+                    if (banner.button != null && tappable) ...[
+                      const SizedBox(height: AppSpace.md),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.lg, vertical: AppSpace.sm),
+                        decoration: BoxDecoration(
+                          color: AppColors.orange,
+                          borderRadius: BorderRadius.circular(AppShape.sm),
+                        ),
+                        child: Text(banner.button!,
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: AppType.button.on(Colors.white)),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              child: Column(children: [
-                Text(_icons[i], style: const TextStyle(fontSize: 26)),
-                const SizedBox(height: 6),
-                Text(titles[i],
-                  textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10, fontWeight: FontWeight.w800,
-                    fontFamily: 'Cairo', color: context.text,
-                  )),
-              ]),
-            ),
+            ]),
           ),
-        )),
+        ),
       ),
     );
   }
@@ -673,6 +710,12 @@ class _FeaturesStrip extends StatelessWidget {
 // ═══════════════════════════════════════════════
 // SECTION HEADER
 // ═══════════════════════════════════════════════
+/// Heading above each home section.
+///
+/// The orange accent bar and the orange "see all" pill both competed with
+/// the add-to-cart buttons below for the same colour meaning. The heading
+/// now carries hierarchy through type alone, and "see all" is a plain text
+/// link with a real 44dp tap target.
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.title, this.onSeeAll});
   final String title;
@@ -681,25 +724,36 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.only(
+        left: AppSpace.lg, right: AppSpace.lg, top: AppSpace.xs),
       child: Row(children: [
-        // Accent bar
-        Container(width: 4, height: 18, decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(2))),
-        const SizedBox(width: 8),
-        Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: AppColors.blueDark)),
-        const Spacer(),
+        Expanded(
+          child: Text(title,
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: AppType.title.on(context.text)),
+        ),
         if (onSeeAll != null)
-          GestureDetector(
-            onTap: onSeeAll,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.orangeLight,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                context.watch<LocaleProvider>().s.seeAll,
-                style: const TextStyle(color: AppColors.orange, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo'),
+          Semantics(
+            button: true,
+            child: InkWell(
+              onTap: onSeeAll,
+              borderRadius: AppShape.rSm,
+              child: Container(
+                height: AppSize.tap,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
+                alignment: Alignment.center,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(context.watch<LocaleProvider>().s.seeAll,
+                    style: AppType.micro.on(context.accent)),
+                  const SizedBox(width: 2),
+                  // Points "forward" in both directions: Arabic/Hebrew read
+                  // right-to-left, English left-to-right.
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
+                    size: 18, color: context.accent),
+                ]),
               ),
             ),
           ),
@@ -709,80 +763,82 @@ class _SectionHeader extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════
-// CATEGORY STORIES — colorful gradients
+// CATEGORY ROW
 // ═══════════════════════════════════════════════
+
+/// Horizontal category picker.
+///
+/// This used to paint each tile with one of ten arbitrary gradient pairs
+/// plus a matching coloured glow, and tinted the first label to whatever
+/// gradient happened to land at index 0. The colours carried no meaning —
+/// "Makeup" was red only because it was first. Now every tile is the same
+/// neutral plate so the category image (or its icon) is what differs.
 class _CategoryStories extends StatelessWidget {
   const _CategoryStories({required this.categories});
   final List<Category> categories;
 
-  static const _emojis = ['🧴', '🧼', '🪥', '🌿', '🧃', '🥤', '🧹', '🛒'];
-
-  // Per-index gradient pairs
-  static const _gradients = [
-    [Color(0xFFFF6B6B), Color(0xFFFF8E53)], // 0 Orange-Red
-    [Color(0xFF4ECDC4), Color(0xFF2196F3)], // 1 Teal-Blue
-    [Color(0xFF9B59B6), Color(0xFF8E44AD)], // 2 Purple
-    [Color(0xFF2ECC71), Color(0xFF27AE60)], // 3 Green
-    [Color(0xFFF39C12), Color(0xFFE67E22)], // 4 Amber
-    [Color(0xFFE74C3C), Color(0xFFC0392B)], // 5 Red
-    [Color(0xFF1ABC9C), Color(0xFF16A085)], // 6 Teal
-    [Color(0xFF3498DB), Color(0xFF2980B9)], // 7 Blue
-    [Color(0xFFE91E63), Color(0xFFC2185B)], // 8 Pink
-    [Color(0xFF607D8B), Color(0xFF455A64)], // 9 Blue Grey
+  static const _fallbackIcons = [
+    Icons.brush_rounded, Icons.spa_rounded, Icons.content_cut_rounded,
+    Icons.local_florist_rounded, Icons.back_hand_rounded, Icons.devices_other_rounded,
+    Icons.self_improvement_rounded, Icons.child_friendly_rounded,
   ];
+
+  Widget _icon(BuildContext context, int i) => Icon(
+        _fallbackIcons[i % _fallbackIcons.length],
+        size: 26, color: context.muted);
 
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<LocaleProvider>().code;
 
     return SizedBox(
-      height: 96,
+      height: 104,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
         itemCount: categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpace.md),
         itemBuilder: (_, i) {
           final c = categories[i];
           final label = c.nameFor(locale);
-          final grad = _gradients[i % _gradients.length];
 
-          return GestureDetector(
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => ProductsScreen(categorySlug: c.slug, categoryName: label))),
-            child: Column(children: [
-              Container(
-                width: 64, height: 64,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft, end: Alignment.bottomRight,
-                    colors: grad,
+          return Semantics(
+            button: true,
+            label: label,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ProductsScreen(categorySlug: c.slug, categoryName: label))),
+              borderRadius: AppShape.rMd,
+              child: SizedBox(
+                width: 76,
+                child: Column(children: [
+                  Container(
+                    width: 64, height: 64,
+                    decoration: BoxDecoration(
+                      color: context.plate,
+                      borderRadius: AppShape.rMd,
+                      border: Border.all(color: context.line),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    // The category artwork from the website is the point of
+                    // this row; the icon is only what's left when a category
+                    // has no image or the image won't load.
+                    child: c.image != null
+                        ? CachedNetworkImage(
+                            imageUrl: c.image!,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => _icon(context, i),
+                            errorWidget: (_, __, ___) => _icon(context, i),
+                          )
+                        : _icon(context, i),
                   ),
-                  boxShadow: [BoxShadow(
-                    color: grad[0].withValues(alpha: 0.40),
-                    blurRadius: 10, offset: const Offset(0, 4),
-                  )],
-                ),
-                padding: const EdgeInsets.all(2),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: c.image != null
-                    ? CachedNetworkImage(imageUrl: c.image!, fit: BoxFit.cover, width: 60, height: 60)
-                    : Center(child: Text(_emojis[i % _emojis.length], style: const TextStyle(fontSize: 28))),
-                ),
+                  const SizedBox(height: AppSpace.sm),
+                  Text(label,
+                    textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: AppType.micro.on(context.text)),
+                ]),
               ),
-              const SizedBox(height: 6),
-              SizedBox(
-                width: 72,
-                child: Text(label,
-                  textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10, fontFamily: 'Cairo', fontWeight: FontWeight.w800,
-                    color: i == 0 ? grad[0] : context.text,
-                  )),
-              ),
-            ]),
+            ),
           );
         },
       ),
@@ -840,22 +896,16 @@ class _FlashSaleSectionState extends State<_FlashSaleSection> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.centerRight, end: Alignment.centerLeft,
-              colors: [Color(0xFFC85E10), AppColors.orange],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [BoxShadow(
-              color: AppColors.orange.withValues(alpha: 0.3),
-              blurRadius: 12, offset: const Offset(0, 4),
-            )],
+            color: AppColors.orange,
+            borderRadius: BorderRadius.circular(AppShape.md),
+            boxShadow: AppElevation.low(context.isDark),
           ),
           child: Row(children: [
-            const Text('⚡', style: TextStyle(fontSize: 36)),
+            const Icon(Icons.bolt_rounded, size: 30, color: Colors.white),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.flashSaleTitle,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
               Text(s.flashSaleSubtitle,
                 style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'Cairo')),
             ])),
@@ -869,7 +919,7 @@ class _FlashSaleSectionState extends State<_FlashSaleSection> {
               ),
               child: Column(children: [
                 Text(s.flashSaleEndsIn,
-                  style: const TextStyle(color: Colors.white60, fontSize: 8, fontFamily: 'Cairo')),
+                  style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'Cairo')),
                 const SizedBox(height: 4),
                 Row(children: [
                   _TimeUnit(value: h, label: s.timeUnitHour),
@@ -887,7 +937,7 @@ class _FlashSaleSectionState extends State<_FlashSaleSection> {
       if (widget.offers.isNotEmpty) ...[
         const SizedBox(height: 14),
         SizedBox(
-          height: 310,
+          height: ProductCard.heightFor(145),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -920,13 +970,13 @@ class _TimeUnit extends StatelessWidget {
         width: 28, height: 26,
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(8),
         ),
         alignment: Alignment.center,
-        child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+        child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
       ),
       const SizedBox(height: 2),
-      Text(label, style: const TextStyle(color: Colors.white60, fontSize: 8, fontFamily: 'Cairo')),
+      Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'Cairo')),
     ]);
   }
 }
@@ -937,7 +987,7 @@ class _TimeSep extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.only(bottom: 8, left: 2, right: 2),
-      child: Text(':', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
+      child: Text(':', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
     );
   }
 }
@@ -963,15 +1013,9 @@ class _LoyaltyFeedCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [AppColors.blueDark, AppColors.blue],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [BoxShadow(
-            color: AppColors.blue.withValues(alpha: 0.25),
-            blurRadius: 12, offset: const Offset(0, 4),
-          )],
+          color: AppColors.blue,
+          borderRadius: BorderRadius.circular(AppShape.md),
+          boxShadow: AppElevation.low(context.isDark),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -981,7 +1025,7 @@ class _LoyaltyFeedCard extends StatelessWidget {
               Text(s.loyaltyCardTitle,
                 style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'Cairo')),
               Row(children: [
-                Text('$pts', style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                Text('$pts', style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
                 const SizedBox(width: 6),
                 Text('${s.loyaltyPointUnit}  •  $tier', style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'Cairo')),
               ]),
@@ -991,7 +1035,7 @@ class _LoyaltyFeedCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: AppColors.orange,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Text('= ${(pts / 20).toStringAsFixed(0)} ₪',
                 style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
@@ -1000,7 +1044,7 @@ class _LoyaltyFeedCard extends StatelessWidget {
           const SizedBox(height: 14),
           // Progress bar toward next tier
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 7,
@@ -1011,7 +1055,7 @@ class _LoyaltyFeedCard extends StatelessWidget {
           if (nextTier != null) ...[
             const SizedBox(height: 6),
             Text(s.loyaltyProgress((progress * 100).round(), nextTier),
-              style: const TextStyle(color: Colors.white60, fontSize: 10, fontFamily: 'Cairo')),
+              style: const TextStyle(color: Colors.white60, fontSize: 11, fontFamily: 'Cairo')),
           ],
         ]),
       ),
@@ -1037,7 +1081,8 @@ class _ProductGrid extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         itemCount: products.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.54,
+          crossAxisCount: 2, crossAxisSpacing: AppSpace.md, mainAxisSpacing: AppSpace.md,
+          childAspectRatio: ProductCard.aspectRatio,
         ),
         itemBuilder: (_, i) => ProductCard(
           product: products[i],
@@ -1082,7 +1127,7 @@ class _BrandsCarousel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: color.withValues(alpha: 0.2)),
             ),
             alignment: Alignment.center,
@@ -1113,15 +1158,9 @@ class _PromoCta extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 14),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topRight, end: Alignment.bottomLeft,
-            colors: [AppColors.blueDark, AppColors.blue],
-          ),
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [BoxShadow(
-            color: AppColors.blue.withValues(alpha: 0.3),
-            blurRadius: 14, offset: const Offset(0, 5),
-          )],
+          color: AppColors.blue,
+          borderRadius: BorderRadius.circular(AppShape.md),
+          boxShadow: AppElevation.low(context.isDark),
         ),
         child: Stack(children: [
           Positioned(top: -20, right: -20, child: Container(
@@ -1139,9 +1178,9 @@ class _PromoCta extends StatelessWidget {
             ),
           )),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('🏆', style: TextStyle(fontSize: 32)),
+            const Icon(Icons.workspace_premium_rounded, size: 28, color: Colors.white),
             const SizedBox(height: 8),
-            Text(s.promoCta1, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+            Text(s.promoCta1, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
             const SizedBox(height: 4),
             Text(s.promoCta2, style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'Cairo', height: 1.6)),
             const SizedBox(height: 14),
@@ -1170,18 +1209,16 @@ class _TrustBadges extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.line, width: 0.8),
-        boxShadow: AppShadows.card,
+        borderRadius: AppShape.rMd,
+        border: Border.all(color: context.line),
       ),
       child: Column(children: [
-        Text(s.whyUs,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.blueDark, fontFamily: 'Cairo')),
-        const SizedBox(height: 14),
+        Text(s.whyUs, style: AppType.subtitle.on(context.text)),
+        const SizedBox(height: AppSpace.lg),
         Row(children: [
-          Expanded(child: _Badge(icon: '🏆', title: '+5,000', sub: s.unitProduct)),
-          Expanded(child: _Badge(icon: '😊', title: '+10K',   sub: s.unitCustomer)),
-          Expanded(child: _Badge(icon: '🏅', title: '4.9/5',  sub: s.unitRating)),
+          Expanded(child: _Badge(icon: Icons.inventory_2_outlined, title: '+5,000', sub: s.unitProduct)),
+          Expanded(child: _Badge(icon: Icons.groups_outlined,      title: '+10K',   sub: s.unitCustomer)),
+          Expanded(child: _Badge(icon: Icons.star_outline_rounded, title: '4.9/5',  sub: s.unitRating)),
         ]),
       ]),
     );
@@ -1190,25 +1227,19 @@ class _TrustBadges extends StatelessWidget {
 
 class _Badge extends StatelessWidget {
   const _Badge({required this.icon, required this.title, required this.sub});
-  final String icon;
+  final IconData icon;
   final String title;
   final String sub;
 
   @override
   Widget build(BuildContext context) {
+    // The number is the point, so it gets the weight; the icon is a quiet
+    // marker rather than a coloured tile with an emoji in it.
     return Column(children: [
-      Container(
-        width: 48, height: 48,
-        decoration: BoxDecoration(
-          color: AppColors.blueLight,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        alignment: Alignment.center,
-        child: Text(icon, style: const TextStyle(fontSize: 24)),
-      ),
-      const SizedBox(height: 6),
-      Text(title, style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.blueDark, fontFamily: 'Cairo', fontSize: 14)),
-      Text(sub, style: const TextStyle(color: AppColors.gray, fontSize: 10, fontFamily: 'Cairo')),
+      Icon(icon, size: 22, color: context.muted),
+      const SizedBox(height: AppSpace.sm),
+      Text(title, style: AppType.subtitle.on(context.text)),
+      Text(sub, style: AppType.micro.on(context.muted)),
     ]);
   }
 }
@@ -1228,14 +1259,13 @@ class _WhatsAppFab extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: const Color(0xFF25D366),
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [BoxShadow(
-            color: const Color(0xFF25D366).withValues(alpha: 0.40),
-            blurRadius: 12, offset: const Offset(0, 4),
-          )],
+          // Genuinely pill-shaped, so it uses the pill token rather than a
+          // number that happens to exceed half the height.
+          borderRadius: AppShape.pill,
+          boxShadow: AppElevation.low(context.isDark),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Text('💬', style: TextStyle(fontSize: 18)),
+          const Icon(Icons.chat_rounded, size: 18, color: Colors.white),
           const SizedBox(width: 6),
           Text(context.watch<LocaleProvider>().s.whatsapp, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
         ]),

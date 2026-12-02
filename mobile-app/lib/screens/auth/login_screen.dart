@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
-import '../../l10n/app_strings.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/theme_ext.dart';
+import '../../theme/tokens.dart';
 import '../home/main_navigation.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
@@ -89,11 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: 100, height: 100,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(26),
-                      boxShadow: [BoxShadow(
-                        color: AppColors.blueDark.withValues(alpha: 0.14),
-                        blurRadius: 24, offset: const Offset(0, 8),
-                      )],
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: AppElevation.low(context.isDark),
                     ),
                     padding: const EdgeInsets.all(12),
                     child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
@@ -116,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(s.loginWelcome,
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.blueDark, fontFamily: 'Cairo')),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.blueDark, fontFamily: 'Cairo')),
                     const SizedBox(height: 4),
                     Text(s.loginSubtitle,
                       style: const TextStyle(color: AppColors.gray, fontFamily: 'Cairo', fontSize: 13)),
@@ -185,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             hintStyle: const TextStyle(color: AppColors.border, letterSpacing: 1.5, fontSize: 14),
                             prefixIcon: const Icon(Icons.phone_outlined, size: 18, color: AppColors.gray),
                             helperText: s.loginPhoneHelper,
-                            helperStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 10, color: AppColors.grayLight),
+                            helperStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.grayLight),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(color: AppColors.border, width: 1.2),
@@ -273,7 +271,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ? const SizedBox(width: 22, height: 22,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : Text(s.loginBtn,
-                            style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900, fontSize: 15)),
+                            style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 15)),
                     ),
                   ]),
                 ),
@@ -287,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const RegisterScreen())),
                     child: Text(s.loginCreate,
-                      style: const TextStyle(color: AppColors.orange, fontWeight: FontWeight.w900,
+                      style: const TextStyle(color: AppColors.orange, fontWeight: FontWeight.w700,
                           fontFamily: 'Cairo', fontSize: 13)),
                   ),
                 ]),

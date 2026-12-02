@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
-import '../../l10n/app_strings.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../services/api_service.dart' show ApiService, ApiException;
@@ -128,9 +127,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     width: 88, height: 88,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(20),
                       boxShadow: [BoxShadow(
-                        color: AppColors.blueDark.withValues(alpha: 0.12),
+                        color: Colors.black.withValues(alpha: 0.06),
                         blurRadius: 18, offset: const Offset(0, 6),
                       )],
                     ),
@@ -141,7 +140,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 12),
                 Center(
                   child: Text(s.registerWelcome,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700,
                         color: AppColors.blue, fontFamily: 'Cairo')),
                 ),
                 const SizedBox(height: 24),
@@ -220,7 +219,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               hintStyle: const TextStyle(color: AppColors.border, letterSpacing: 1.5, fontSize: 14),
                               prefixIcon: const Icon(Icons.phone_outlined, size: 18, color: AppColors.gray),
                               helperText: s.loginPhoneHelper,
-                              helperStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 10, color: AppColors.grayLight),
+                              helperStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.grayLight),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
                               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
                               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.orange, width: 1.8)),
@@ -252,7 +251,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             onPressed: () => setState(() => _showPass = !_showPass),
                           ),
                           helperText: s.registerPassHelp,
-                          helperStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 10, color: AppColors.grayLight),
+                          helperStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.grayLight),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
                           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
                           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.orange, width: 1.8)),
@@ -267,7 +266,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: busy
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : Text(s.registerBtn,
-                              style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900, fontSize: 15)),
+                              style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 15)),
                       ),
                     ],
                   ),

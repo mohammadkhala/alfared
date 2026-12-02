@@ -5,6 +5,8 @@ import '../../providers/locale_provider.dart';
 import '../../models/category.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/theme_ext.dart';
+import '../../theme/tokens.dart';
 import 'products_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
@@ -18,14 +20,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   List<Category> _categories = [];
   bool _loading = true;
 
-  static const _emojis = ['💄', '🧴', '💆', '🌹', '💅', '🧖', '✨', '🎀', '🛍️', '👜'];
-  static const _gradients = [
-    [Color(0xFFFFE5D9), Color(0xFFFFD0BB)],   // peach
-    [Color(0xFFE5EAFF), Color(0xFFD0DAFF)],   // blue
-    [Color(0xFFFFE9F5), Color(0xFFFFD0EA)],   // pink
-    [Color(0xFFE9FFE9), Color(0xFFD0FFD0)],   // green
-    [Color(0xFFFFF9D9), Color(0xFFFFEC9F)],   // yellow
-    [Color(0xFFF0E5FF), Color(0xFFE0D0FF)],   // purple
+  static const _fallbackIcons = [
+    Icons.brush_rounded, Icons.spa_rounded, Icons.content_cut_rounded,
+    Icons.local_florist_rounded, Icons.back_hand_rounded, Icons.self_improvement_rounded,
+    Icons.auto_awesome_rounded, Icons.card_giftcard_rounded,
+    Icons.shopping_bag_rounded, Icons.work_outline_rounded,
   ];
 
   @override
@@ -38,6 +37,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     } catch (_) {}
     if (mounted) setState(() => _loading = false);
   }
+
+  /// Shown when a category has no image of its own.
+  Widget _iconPlate(BuildContext context, int i) => ColoredBox(
+        color: context.plate,
+        child: Center(
+          child: Icon(_fallbackIcons[i % _fallbackIcons.length],
+              size: 34, color: context.muted),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -57,63 +65,56 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 0.95,
+                childAspectRatio: 0.85,
               ),
               itemBuilder: (_, i) {
                 final c = _categories[i];
-                final colors = _gradients[i % _gradients.length];
-                return GestureDetector(
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => ProductsScreen(categorySlug: c.slug, categoryName: c.nameFor(loc.code)))),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: colors),
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                      boxShadow: AppShadows.card,
-                    ),
-                    child: Stack(children: [
-                      // Decorative blob
-                      Positioned(
-                        top: -30, right: -30,
-                        child: Container(
-                          width: 90, height: 90,
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.4), shape: BoxShape.circle),
-                        ),
+                final label = c.nameFor(loc.code);
+                return Semantics(
+                  button: true,
+                  label: label,
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => ProductsScreen(categorySlug: c.slug, categoryName: label))),
+                    borderRadius: AppShape.rMd,
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        color: context.card,
+                        borderRadius: AppShape.rMd,
+                        border: Border.all(color: context.line),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // Top: emoji or image
-                            Container(
-                              width: 56, height: 56,
-                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
-                                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8)]),
-                              alignment: Alignment.center,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // The category's own image is the whole point of
+                          // the tile, so it gets the space the pastel
+                          // gradient and its decorative blob used to take.
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppShape.md)),
                               child: c.image != null
-                                ? ClipRRect(borderRadius: BorderRadius.circular(14),
-                                    child: CachedNetworkImage(imageUrl: c.image!, fit: BoxFit.cover, width: 50, height: 50))
-                                : Text(_emojis[i % _emojis.length], style: const TextStyle(fontSize: 26)),
+                                  ? CachedNetworkImage(imageUrl: c.image!, fit: BoxFit.cover,
+                                      errorWidget: (_, __, ___) => _iconPlate(context, i))
+                                  : _iconPlate(context, i),
                             ),
-                            // Bottom: name + arrow
-                            Row(children: [
-                              Expanded(child: Text(c.nameFor(loc.code),
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.blueDark, fontFamily: 'Cairo'),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(AppSpace.md),
+                            child: Row(children: [
+                              Expanded(child: Text(label,
+                                style: AppType.subtitle.on(context.text),
                                 maxLines: 2, overflow: TextOverflow.ellipsis,
                               )),
-                              Container(
-                                width: 28, height: 28,
-                                decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(10)),
-                                alignment: Alignment.center,
-                                child: const Icon(Icons.arrow_back, size: 16, color: Colors.white),
-                              ),
+                              Icon(
+                                Directionality.of(context) == TextDirection.rtl
+                                    ? Icons.chevron_left_rounded
+                                    : Icons.chevron_right_rounded,
+                                size: 20, color: context.muted),
                             ]),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ]),
+                    ),
                   ),
                 );
               },

@@ -7,6 +7,7 @@ use App\Jobs\IncrementProductViews;
 use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\HeroSlide;
 use App\Models\Product;
 use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
@@ -22,19 +23,7 @@ class CatalogController extends Controller
     public function home(): JsonResponse
     {
         $data = Cache::remember('api:home', 300, function () {
-            $banners = Banner::active()
-                ->where('position', 'hero')
-                ->orderBy('sort_order')
-                ->get()
-                ->map(fn ($b) => [
-                    'id'       => $b->id,
-                    'title'    => $b->title_ar,
-                    'subtitle' => $b->subtitle_ar,
-                    'image'    => $b->image ? (str_starts_with($b->image, 'http') ? $b->image : url('storage/' . $b->image)) : null,
-                    'link'     => $b->link,
-                    'badge'    => $b->badge_text,
-                    'button'   => $b->button_text_ar,
-                ])->all();
+            $banners = $this->heroBanners();
 
             $categories = Category::where('is_active', true)
                 ->whereNull('parent_id')
@@ -107,6 +96,13 @@ class CatalogController extends Controller
     public function banners(Request $request): JsonResponse
     {
         $position = $request->query('position', 'hero');
+
+        if ($position === 'hero') {
+            return response()->json([
+                'banners' => Cache::remember('api:banners:hero', 600, fn () => $this->heroBanners()),
+            ]);
+        }
+
         $banners = Cache::remember("api:banners:{$position}", 600, fn () =>
             Banner::active()
                 ->where('position', $position)
@@ -274,6 +270,52 @@ class CatalogController extends Controller
             'style'  => 'الطراز',
             default  => $type,
         };
+    }
+
+    /**
+     * Slides for the app's home carousel.
+     *
+     * The storefront hero is managed as hero slides, while `banners` was an
+     * app-only table nobody fills in — so the app showed no carousel at all.
+     * Banners still win when they exist; otherwise the app shows the same
+     * slides the admin already edits for the website, so a new ad appears in
+     * both places from one screen.
+     */
+    protected function heroBanners(): array
+    {
+        $banners = Banner::active()
+            ->where('position', 'hero')
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn ($b) => [
+                'id'       => $b->id,
+                'title'    => $b->title_ar,
+                'subtitle' => $b->subtitle_ar,
+                'image'    => $b->image ? (str_starts_with($b->image, 'http') ? $b->image : url('storage/' . $b->image)) : null,
+                'link'     => $b->link,
+                'badge'    => $b->badge_text,
+                'button'   => $b->button_text_ar,
+            ])->all();
+
+        if ($banners) {
+            return $banners;
+        }
+
+        return HeroSlide::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($h) => [
+                'id'       => $h->id,
+                // The website splits the headline in two so it can colour the
+                // second half; the app shows one line, so join them back.
+                'title'    => trim($h->title_ar . ' ' . ($h->highlight_ar ?? '')),
+                'subtitle' => $h->subtitle_ar,
+                'image'    => $h->image ? (str_starts_with($h->image, 'http') ? $h->image : url('storage/' . $h->image)) : null,
+                'link'     => $h->btn1_url,
+                'badge'    => $h->badge_ar,
+                'button'   => $h->btn1_text_ar,
+            ])->all();
     }
 
     protected function formatCategory(Category $c): array

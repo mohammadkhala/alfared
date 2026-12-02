@@ -56,11 +56,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         // Blue gradient background
         Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF0F2660), AppColors.blue, Color(0xFF2448A8)],
-            ),
+            // Flat brand blue, matching the home and account headers. The
+            // decorative circles still give the screen depth.
+            color: AppColors.blue,
           ),
         ),
         // Decorative circles
@@ -116,7 +114,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.orange,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     elevation: 0,
                   ),
                   child: Text(
@@ -184,14 +182,14 @@ class _SlideView extends StatelessWidget {
             width: 90, height: 90,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [BoxShadow(
                 color: Colors.black.withValues(alpha: 0.30),
                 blurRadius: 32, offset: const Offset(0, 12),
               )],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
             ),
           ),
@@ -207,7 +205,7 @@ class _SlideView extends StatelessWidget {
             ),
             child: Text(slide.tag,
               style: const TextStyle(
-                color: Color(0xFFFFA76B), fontSize: 10,
+                color: Color(0xFFFFA76B), fontSize: 11,
                 fontWeight: FontWeight.w800, fontFamily: 'Cairo', letterSpacing: 1,
               )),
           ),
@@ -222,7 +220,7 @@ class _SlideView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white, fontSize: 26,
-              fontWeight: FontWeight.w900, fontFamily: 'Cairo', height: 1.35,
+              fontWeight: FontWeight.w700, fontFamily: 'Cairo', height: 1.35,
             )),
           const SizedBox(height: 14),
 

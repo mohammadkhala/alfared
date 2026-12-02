@@ -123,7 +123,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                     decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(8)),
                     child: Text('$count', textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
                   )),
             ]);
           }),
@@ -195,7 +195,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       crossAxisCount: 2,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      childAspectRatio: 0.54,
+                      childAspectRatio: ProductCard.aspectRatio,
                     ),
                     itemBuilder: (_, i) {
                       if (i >= _items.length) {
@@ -231,7 +231,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             style: TextStyle(
               color: active ? Colors.white : context.text,
               fontFamily: 'Cairo',
-              fontWeight: active ? FontWeight.w900 : FontWeight.w700,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w700,
               fontSize: 12,
             )),
         ),

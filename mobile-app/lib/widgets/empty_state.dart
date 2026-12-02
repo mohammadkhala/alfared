@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -34,24 +35,20 @@ class EmptyState extends StatelessWidget {
               curve: Curves.easeOutBack,
               builder: (_, value, child) => Transform.scale(scale: value, child: child),
               child: Container(
-                width: 120, height: 120,
+                width: 112, height: 112,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft, end: Alignment.bottomRight,
-                    colors: [
-                      (iconColor ?? AppColors.blue).withValues(alpha: 0.10),
-                      (iconColor ?? AppColors.blue).withValues(alpha: 0.04),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(36),
+                  // A flat tint reads as a quiet plate; the old two-stop
+                  // gradient between 10% and 4% opacity was invisible work.
+                  color: (iconColor ?? AppColors.blue).withValues(alpha: 0.08),
+                  borderRadius: AppShape.rLg,
                 ),
-                child: Icon(icon, size: 56, color: iconColor ?? AppColors.blue),
+                child: Icon(icon, size: 48, color: iconColor ?? AppColors.blue),
               ),
             ),
             const SizedBox(height: 22),
             Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.blue, fontFamily: 'Cairo')),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.blue, fontFamily: 'Cairo')),
             if (subtitle != null) ...[
               const SizedBox(height: 8),
               Text(subtitle!,

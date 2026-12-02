@@ -74,6 +74,14 @@ class Product {
   /// Raw HTML from the editor (headings, lists, bold) — rendered as sections.
   final String? descriptionHtml;
   final List<String> images;
+
+  /// Player URL for the product's video: a YouTube/Vimeo embed, or the
+  /// uploaded file itself. Null when the product has no video.
+  final String? videoUrl;
+
+  /// 'embed' for YouTube/Vimeo, 'file' for an upload, null for no video.
+  final String? videoType;
+
   final List<VariantGroup> variantGroups;
   final List<Map<String, dynamic>> reviews;
 
@@ -98,11 +106,15 @@ class Product {
     this.description,
     this.descriptionHtml,
     this.images = const [],
+    this.videoUrl,
+    this.videoType,
     this.variantGroups = const [],
     this.reviews = const [],
   });
 
   bool get hasVariants => variantGroups.isNotEmpty;
+
+  bool get hasVideo => (videoUrl?.isNotEmpty ?? false);
 
   /// Strips HTML tags and decodes common HTML entities so the description
   /// renders as clean plain text (API may return raw HTML from the editor).
@@ -165,6 +177,8 @@ class Product {
     description:     _cleanHtml(j['description'] as String?),
     descriptionHtml: (j['description_html'] as String?)?.trim(),
     images:          (j['images'] as List?)?.cast<String>().map(ImageHelper.cleanUrl).whereType<String>().toList() ?? const [],
+    videoUrl:        (j['video_url']  as String?)?.trim(),
+    videoType:       (j['video_type'] as String?)?.trim(),
     variantGroups:   (j['variants'] as List?)
         ?.map((v) => VariantGroup.fromJson(v as Map<String, dynamic>))
         .toList() ?? const [],

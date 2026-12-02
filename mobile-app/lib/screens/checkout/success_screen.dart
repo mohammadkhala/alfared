@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../l10n/app_strings.dart';
 import '../../providers/locale_provider.dart';
 import '../../theme/app_theme.dart';
 import '../home/main_navigation.dart';
@@ -33,7 +32,7 @@ class SuccessScreen extends StatelessWidget {
               s.orderSuccessTitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.w900,
+                fontSize: 22, fontWeight: FontWeight.w700,
                 color: AppColors.blueDark, fontFamily: 'Cairo', height: 1.4,
               ),
             ),
@@ -56,7 +55,7 @@ class SuccessScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AppColors.blue.withValues(alpha: 0.2)),
                 boxShadow: AppShadows.card,
               ),
@@ -71,7 +70,7 @@ class SuccessScreen extends StatelessWidget {
                 Text(
                   orderNumber,
                   style: const TextStyle(
-                    fontSize: 28, fontWeight: FontWeight.w900,
+                    fontSize: 28, fontWeight: FontWeight.w700,
                     color: AppColors.blue, fontFamily: 'Cairo', letterSpacing: 3,
                   ),
                 ),

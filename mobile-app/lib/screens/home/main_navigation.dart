@@ -4,6 +4,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/theme_ext.dart';
+import '../../theme/tokens.dart';
 import '../account/account_screen.dart';
 import '../account/wishlist_screen.dart';
 import '../cart/cart_screen.dart';
@@ -55,12 +56,10 @@ class _TabDef {
   const _TabDef({
     required this.activeIcon,
     required this.outlineIcon,
-    required this.color,
     required this.label,
   });
   final IconData activeIcon;
   final IconData outlineIcon;
-  final Color color;
   final String label;
 }
 
@@ -84,26 +83,22 @@ class _BottomNav extends StatelessWidget {
       _TabDef(
         activeIcon: Icons.storefront_rounded,
         outlineIcon: Icons.storefront_outlined,
-        color: AppColors.orange,
         label: s.navHome,
       ),
       _TabDef(
         activeIcon: Icons.grid_view_rounded,
         outlineIcon: Icons.grid_view_outlined,
-        color: const Color(0xFF1B3B8C),
         label: s.navSearch,
       ),
       // index 2 = center cart button
       _TabDef(
         activeIcon: Icons.bookmark_rounded,
         outlineIcon: Icons.bookmark_border_rounded,
-        color: const Color(0xFFEC4899),
         label: s.navWishlist,
       ),
       _TabDef(
         activeIcon: Icons.account_circle_rounded,
         outlineIcon: Icons.account_circle_outlined,
-        color: const Color(0xFF1B3B8C),
         label: s.navAccount,
       ),
     ];
@@ -111,19 +106,9 @@ class _BottomNav extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: context.card,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
-        ),
-        border: Border(top: BorderSide(color: context.line, width: 0.6)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: context.isDark ? 0.30 : 0.10),
-            blurRadius: 24,
-            spreadRadius: -2,
-            offset: const Offset(0, -6),
-          ),
-        ],
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppShape.lg)),
+        border: Border(top: BorderSide(color: context.line)),
+        boxShadow: AppElevation.raised(context.isDark),
       ),
       child: SafeArea(
         top: false,
@@ -163,12 +148,12 @@ class _NavItem extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
               width: active ? 48 : 40,
-              height: 34,
+              height: 32,
               decoration: BoxDecoration(
                 color: active
-                    ? tab.color.withValues(alpha: context.isDark ? 0.22 : 0.14)
+                    ? context.accent.withValues(alpha: context.isDark ? 0.22 : 0.12)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppShape.rMd,
               ),
               alignment: Alignment.center,
               child: AnimatedSwitcher(
@@ -178,20 +163,16 @@ class _NavItem extends StatelessWidget {
                   key: ValueKey(active),
                   // Inactive icons were a washed-out 40% tint of the brand
                   // colour; a solid muted grey reads far better.
-                  color: active ? tab.color : context.muted,
-                  size: active ? 23 : 22,
+                  color: active ? context.accent : context.muted,
+                  size: 22,
                 ),
               ),
             ),
             const SizedBox(height: 4),
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 180),
-              style: TextStyle(
-                color: active ? tab.color : context.muted,
-                fontSize: 9.5,
-                fontWeight: active ? FontWeight.w900 : FontWeight.w700,
-                fontFamily: 'Cairo',
-              ),
+              // 9.5sp was below the readable floor, especially for Arabic.
+              style: AppType.micro.on(active ? context.accent : context.muted),
               child: Text(tab.label),
             ),
           ],
@@ -239,13 +220,9 @@ class _CenterCartState extends State<_CenterCart> {
             child: Container(
               width: 58, height: 58,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.orange, AppColors.orangeDark],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: AppShadows.elevated,
+                color: AppColors.orange,
+                borderRadius: BorderRadius.circular(AppShape.lg),
+                boxShadow: AppElevation.low(context.isDark),
                 // Ring must match the bar behind it, not always white.
                 border: Border.all(color: context.card, width: 3),
               ),
@@ -268,7 +245,7 @@ class _CenterCartState extends State<_CenterCart> {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.orange, width: 1.5),
                           ),
                           constraints: const BoxConstraints(minWidth: 18),
@@ -276,8 +253,8 @@ class _CenterCartState extends State<_CenterCart> {
                             '${widget.count}',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              color: AppColors.orange, fontSize: 10,
-                              fontWeight: FontWeight.w900, fontFamily: 'Cairo',
+                              color: AppColors.orange, fontSize: 11,
+                              fontWeight: FontWeight.w700, fontFamily: 'Cairo',
                             ),
                           ),
                         ),

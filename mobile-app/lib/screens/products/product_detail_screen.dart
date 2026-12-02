@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart' as cs;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -13,7 +14,10 @@ import '../../services/api_service.dart';
 import '../cart/cart_screen.dart';
 import '../../services/recently_viewed_service.dart';
 import '../../theme/app_theme.dart';
+import 'image_viewer_screen.dart';
+import 'video_player_screen.dart';
 import '../../theme/theme_ext.dart';
+import '../../theme/tokens.dart';
 import '../../widgets/animated_heart.dart';
 import '../auth/login_screen.dart';
 
@@ -77,6 +81,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return _product!.variantGroups.every((g) => _selectedVariants.containsKey(g.type));
   }
 
+  /// Opens the tapped photo full-screen. The hero tag is passed only for
+  /// the first image, which is the one the thumbnail animated from.
+  /// Opens the product's video.
+  ///
+  /// The in-app player is a webview, and webview_flutter ships no web
+  /// implementation — on a web build the player route would throw before it
+  /// painted. There the video opens in a browser tab instead.
+  void _openVideo(Product p) {
+    final url = p.videoUrl;
+    if (url == null || url.isEmpty) return;
+
+    if (kIsWeb) {
+      launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      return;
+    }
+
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => VideoPlayerScreen(
+        url: url,
+        type: p.videoType ?? 'embed',
+        title: p.name,
+      ),
+    ));
+  }
+
+  void _openViewer(List<String> images, int index) {
+    Navigator.of(context).push(PageRouteBuilder(
+      opaque: false,
+      barrierColor: Colors.black,
+      pageBuilder: (_, __, ___) => ImageViewerScreen(
+        images: images,
+        initialIndex: index,
+        heroTag: index == 0 ? 'product-image-${_product?.id}' : null,
+      ),
+      transitionsBuilder: (_, anim, __, child) =>
+          FadeTransition(opacity: anim, child: child),
+    ));
+  }
+
   Future<void> _addToCart() async {
     if (!context.read<AuthProvider>().isLoggedIn) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
@@ -110,7 +153,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: Text(context.read<LocaleProvider>().s.addYourReview, style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900)),
+          title: Text(context.read<LocaleProvider>().s.addYourReview, style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (i) {
               return GestureDetector(
@@ -205,11 +248,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             margin: const EdgeInsets.symmetric(horizontal: 16),
             height: 260,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topRight, end: Alignment.bottomLeft,
-                colors: [Color(0xFFFFF5EE), Color(0xFFFFE8D4)],
-              ),
-              borderRadius: BorderRadius.circular(22),
+              color: context.plate,
+              borderRadius: BorderRadius.circular(AppShape.md),
             ),
             child: Stack(children: [
               if (images.isEmpty)
@@ -235,14 +275,69 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       errorWidget: (_, __, ___) => const Center(
                         child: Icon(Icons.image_not_supported_outlined, color: AppColors.grayLight, size: 40)),
                     );
-                    return Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: i == 0
-                        ? Hero(tag: 'product-image-${p.id}', child: img)
-                        : img,
+                    return Semantics(
+                      button: true,
+                      label: context.read<LocaleProvider>().s.tapToZoom,
+                      child: GestureDetector(
+                        onTap: () => _openViewer(images, i),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          // Only the first image carries the hero tag: the
+                          // grid thumbnail that flew in here owns it, and
+                          // two widgets sharing one tag crashes the route.
+                          child: i == 0
+                            ? Hero(tag: 'product-image-${p.id}', child: img)
+                            : img,
+                        ),
+                      ),
                     );
                   }).toList(),
                 ),
+              if (images.isNotEmpty)
+                PositionedDirectional(
+                  top: AppSpace.sm, end: AppSpace.sm,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: context.card.withValues(alpha: 0.9),
+                        borderRadius: AppShape.rSm,
+                      ),
+                      child: Icon(Icons.zoom_out_map_rounded,
+                        size: 16, color: context.muted),
+                    ),
+                  ),
+                ),
+              // A product video is the closest thing to picking the item up,
+              // so it gets a labelled button on the gallery rather than a
+              // bare icon buried under the description.
+              if (p.hasVideo)
+                PositionedDirectional(
+                  bottom: AppSpace.sm, start: AppSpace.sm,
+                  child: Semantics(
+                    button: true,
+                    label: context.read<LocaleProvider>().s.watchVideo,
+                    child: Material(
+                      color: Colors.black.withValues(alpha: 0.72),
+                      borderRadius: AppShape.rSm,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => _openVideo(p),
+                        child: Container(
+                          height: AppSize.tap,
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                            const SizedBox(width: AppSpace.xs),
+                            Text(context.read<LocaleProvider>().s.watchVideo,
+                              style: AppType.button.on(Colors.white)),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
               if (images.length > 1)
                 Positioned(
                   bottom: 12, left: 0, right: 0,
@@ -273,13 +368,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(color: AppColors.orangeLight, borderRadius: BorderRadius.circular(8)),
                       child: Text(p.brandName!.toUpperCase(),
-                        style: const TextStyle(color: AppColors.orange, fontSize: 9, fontWeight: FontWeight.w800, fontFamily: 'Cairo', letterSpacing: 0.5)),
+                        style: const TextStyle(color: AppColors.orange, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo', letterSpacing: 0.5)),
                     ),
                   const Spacer(),
                   AnimatedHeart(isFavorite: _favorite, onToggle: _toggleFavorite),
                 ]),
                 const SizedBox(height: 8),
-                Text(p.name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, fontFamily: 'Cairo', height: 1.3, color: context.text)),
+                Text(p.name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, fontFamily: 'Cairo', height: 1.3, color: context.text)),
                 const SizedBox(height: 8),
 
                 // Rating
@@ -300,7 +395,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 // Price section
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text('${p.price.toStringAsFixed(0)} ₪',
-                    style: const TextStyle(color: AppColors.blue, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                    style: const TextStyle(color: AppColors.blue, fontSize: 24, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
                   const SizedBox(width: 10),
                   if (p.comparePrice != null) ...[
                     Padding(
@@ -313,7 +408,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(color: AppColors.successLight, borderRadius: BorderRadius.circular(8)),
                       child: Text('${context.watch<LocaleProvider>().s.saveLabel} ${saveAmount.toStringAsFixed(0)} ₪',
-                        style: const TextStyle(color: AppColors.success, fontSize: 10, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
+                        style: const TextStyle(color: AppColors.success, fontSize: 11, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
                     ),
                   ],
                 ]),
@@ -331,18 +426,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                 // Quantity row
                 Row(children: [
-                  Text(context.watch<LocaleProvider>().s.quantity, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: context.text)),
+                  Text(context.watch<LocaleProvider>().s.quantity, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: context.text)),
                   const Spacer(),
                   _QtyButton(icon: Icons.remove, onTap: () => setState(() => _qty = (_qty - 1).clamp(1, 99))),
                   Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('$_qty', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'Cairo'))),
+                    child: Text('$_qty', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, fontFamily: 'Cairo'))),
                   _QtyButton(icon: Icons.add, onTap: () => setState(() => _qty = (_qty + 1).clamp(1, 99))),
                 ]),
                 const SizedBox(height: 20),
 
                 if ((p.descriptionHtml != null && p.descriptionHtml!.isNotEmpty) ||
                     (p.description != null && p.description!.trim().isNotEmpty)) ...[
-                  Text(context.watch<LocaleProvider>().s.description, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: context.text)),
+                  Text(context.watch<LocaleProvider>().s.description, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: context.text)),
                   const SizedBox(height: 8),
                   Container(
                     width: double.infinity,
@@ -358,7 +453,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                 // Reviews section
                 Row(children: [
-                  Text(context.watch<LocaleProvider>().s.customerReviews, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: context.text)),
+                  Text(context.watch<LocaleProvider>().s.customerReviews, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: context.text)),
                   const Spacer(),
                   if (!_reviewSubmitted && context.read<AuthProvider>().isLoggedIn)
                     GestureDetector(
@@ -411,7 +506,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             child: Row(children: [
               Container(
                 width: 50, height: 50,
-                decoration: BoxDecoration(color: context.isDark ? AppColors.darkCard : AppColors.grayBg, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: context.isDark ? AppColors.darkCard : AppColors.grayBg, borderRadius: BorderRadius.circular(12)),
                 child: Center(child: AnimatedHeart(isFavorite: _favorite, onToggle: _toggleFavorite, size: 22)),
               ),
               const SizedBox(width: 10),
@@ -420,21 +515,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   onTap: (p.inStock && !_cartAdding && !_cartAdded) ? _addToCart : null,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 350),
-                    height: 50,
+                    height: AppSize.button,
                     decoration: BoxDecoration(
-                      gradient: !p.inStock || _cartAdded
-                        ? null
-                        : const LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [AppColors.orange, AppColors.orangeDark]),
                       color: !p.inStock
                         ? AppColors.gray
                         : _cartAdded
                           ? AppColors.success
-                          : null,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [BoxShadow(
-                        color: (_cartAdded ? AppColors.success : AppColors.orange).withValues(alpha: p.inStock ? 0.35 : 0),
-                        blurRadius: 12, offset: const Offset(0, 4),
-                      )],
+                          : AppColors.orange,
+                      borderRadius: AppShape.rMd,
                     ),
                     alignment: Alignment.center,
                     child: _cartAdding
@@ -493,7 +581,7 @@ class _DescriptionBody extends StatelessWidget {
           // Section headings (الوصف / المميزات / المواصفات …)
           'h1, h2, h3, h4': Style(
             fontFamily: 'Cairo',
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             fontSize: FontSize(15),
             color: AppColors.blue,
             margin: Margins.only(top: 14, bottom: 6),
@@ -547,7 +635,7 @@ class _VariantGroupWidget extends StatelessWidget {
         // Label + selected value name
         Row(children: [
           Text(group.label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
           if (selectedId != null) ...[
             const SizedBox(width: 6),
             Text(
@@ -596,7 +684,6 @@ class _ColorSwatches extends StatelessWidget {
                 color: active ? AppColors.orange : Colors.transparent,
                 width: 2.5,
               ),
-              boxShadow: active ? [BoxShadow(color: AppColors.orange.withValues(alpha: 0.35), blurRadius: 8, spreadRadius: 1)] : null,
             ),
             child: v.inStock
               ? (active ? const Icon(Icons.check, color: Colors.white, size: 16) : null)
@@ -636,7 +723,7 @@ class _OptionChips extends StatelessWidget {
                 color: active ? AppColors.orange : (v.inStock ? AppColors.border : AppColors.grayBg),
                 width: 1.5,
               ),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(v.value,
@@ -651,7 +738,7 @@ class _OptionChips extends StatelessWidget {
                 Text(
                   '${v.priceModifier > 0 ? '+' : ''}${v.priceModifier.toStringAsFixed(0)} ₪',
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 11,
                     fontFamily: 'Cairo',
                     color: active ? Colors.white70 : AppColors.orange,
                     fontWeight: FontWeight.w600,
@@ -689,7 +776,7 @@ class _CartIconButton extends StatelessWidget {
               decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.white, width: 1.5)),
               child: Text('$count', textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
             )),
       ]),
     );
@@ -727,7 +814,7 @@ class _QtyButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 32, height: 32,
-        decoration: BoxDecoration(color: AppColors.grayBg, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: AppColors.grayBg, borderRadius: BorderRadius.circular(8)),
         alignment: Alignment.center,
         child: Icon(icon, color: AppColors.blue, size: 18),
       ),

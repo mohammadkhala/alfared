@@ -8,6 +8,8 @@ import '../../providers/cart_provider.dart';
 import '../../services/api_service.dart' show ApiService, ApiException;
 import '../../providers/locale_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/theme_ext.dart';
+import '../../theme/tokens.dart';
 import '../home/main_navigation.dart';
 
 class OTPScreen extends StatefulWidget {
@@ -177,11 +179,8 @@ class _OTPScreenState extends State<OTPScreen> {
                 width: 88, height: 88,
                 decoration: BoxDecoration(
                   color: AppColors.blueLight,
-                  borderRadius: BorderRadius.circular(26),
-                  boxShadow: [BoxShadow(
-                    color: AppColors.blue.withValues(alpha: 0.18),
-                    blurRadius: 20, offset: const Offset(0, 8),
-                  )],
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: AppElevation.low(context.isDark),
                 ),
                 child: const Center(
                   child: Icon(Icons.mark_email_unread_outlined, size: 44, color: AppColors.blue),
@@ -190,7 +189,7 @@ class _OTPScreenState extends State<OTPScreen> {
               const SizedBox(height: 22),
 
               Text(context.watch<LocaleProvider>().s.enterVerifyCode,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700,
                     color: AppColors.blueDark, fontFamily: 'Cairo'),
               ),
               const SizedBox(height: 8),
@@ -227,7 +226,7 @@ class _OTPScreenState extends State<OTPScreen> {
                     ? const SizedBox(width: 22, height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                     : Text(context.watch<LocaleProvider>().s.verifyAndCreate,
-                        style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900, fontSize: 15)),
+                        style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 15)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -242,7 +241,7 @@ class _OTPScreenState extends State<OTPScreen> {
                     _seconds > 0 ? '${context.watch<LocaleProvider>().s.resend} (${_seconds}s)' : context.watch<LocaleProvider>().s.resend,
                     style: TextStyle(
                       color: _seconds == 0 ? AppColors.orange : AppColors.grayLight,
-                      fontWeight: FontWeight.w900, fontFamily: 'Cairo', fontSize: 13,
+                      fontWeight: FontWeight.w700, fontFamily: 'Cairo', fontSize: 13,
                     ),
                   ),
                 ),
@@ -268,7 +267,7 @@ class _OTPScreenState extends State<OTPScreen> {
           textAlign: TextAlign.center,
           maxLength: 1,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700,
               color: AppColors.blueDark, fontFamily: 'Cairo'),
           decoration: InputDecoration(
             counterText: '',

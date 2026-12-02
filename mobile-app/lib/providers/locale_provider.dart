@@ -73,7 +73,7 @@ class _LanguageSheet extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const Text('اختر اللغة / Choose Language',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
         const SizedBox(height: 16),
         ..._langs.map((lang) {
           final (code, flag, name) = lang;
@@ -88,7 +88,7 @@ class _LanguageSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: active ? const Color(0xFFFFF3E8) : const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: active ? const Color(0xFFE8711A) : const Color(0xFFE2E8F0),
                   width: active ? 2 : 1,

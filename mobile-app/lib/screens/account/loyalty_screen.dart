@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 
 class LoyaltyScreen extends StatefulWidget {
   const LoyaltyScreen({super.key});
@@ -45,8 +46,8 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                 Container(
                   padding: const EdgeInsets.all(28),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [AppColors.blueDark, AppColors.blue]),
-                    borderRadius: BorderRadius.circular(22),
+                    color: AppColors.blue,
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(children: [
                     Text(
@@ -59,7 +60,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                     Text(
                       '${_data!['balance']}',
                       style: const TextStyle(
-                        fontSize: 56, fontWeight: FontWeight.w900,
+                        fontSize: 56, fontWeight: FontWeight.w700,
                         color: Colors.white, fontFamily: 'Cairo',
                       ),
                     ),
@@ -74,7 +75,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         s.equivalentIls((_data!['value_ils'] as num).toStringAsFixed(2)),
@@ -115,7 +116,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                   child: Text(
                     s.pointsHistory,
                     style: const TextStyle(
-                      fontWeight: FontWeight.w900, color: AppColors.blue,
+                      fontWeight: FontWeight.w700, color: AppColors.blue,
                       fontFamily: 'Cairo', fontSize: 16,
                     ),
                   ),
@@ -130,7 +131,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      borderRadius: BorderRadius.circular(AppShape.md),
                       boxShadow: AppShadows.card,
                     ),
                     child: Row(children: [
@@ -170,7 +171,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                         '${positive ? '+' : ''}$pts',
                         style: TextStyle(
                           color: positive ? AppColors.success : AppColors.danger,
-                          fontWeight: FontWeight.w900, fontFamily: 'Cairo', fontSize: 16,
+                          fontWeight: FontWeight.w700, fontFamily: 'Cairo', fontSize: 16,
                         ),
                       ),
                     ]),
@@ -187,7 +188,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppShape.md),
           boxShadow: AppShadows.card,
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -195,7 +196,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(
-              fontWeight: FontWeight.w900, color: AppColors.blue,
+              fontWeight: FontWeight.w700, color: AppColors.blue,
               fontFamily: 'Cairo', fontSize: 13,
             )),
             const SizedBox(height: 6),

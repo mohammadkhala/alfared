@@ -8,6 +8,7 @@ import '../../models/order.dart';
 import '../../providers/locale_provider.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   const OrderDetailScreen({super.key, required this.orderNumber});
@@ -48,7 +49,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(s.requestReturn, style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900)),
+        title: Text(s.requestReturn, style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(s.returnReason, style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
           const SizedBox(height: 10),
@@ -125,23 +126,23 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
                   width: 32, height: 32,
-                  decoration: BoxDecoration(color: AppColors.grayBg, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.grayBg, borderRadius: BorderRadius.circular(8)),
                   child: const Icon(Icons.arrow_back, size: 16),
                 ),
               ),
               const SizedBox(width: 10),
-              Text(s.trackOrder, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+              Text(s.trackOrder, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
             ]),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppColors.blueLight, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: AppColors.blueLight, borderRadius: BorderRadius.circular(12)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('📦 ${s.orderNumber}: #${o.orderNumber}',
                   style: const TextStyle(fontSize: 11, color: AppColors.blue, fontWeight: FontWeight.w800, fontFamily: 'Cairo')),
                 const SizedBox(height: 4),
                 Text('${o.createdAt?.toString().split(' ').first ?? ''} • ${s.totalLabel}: ${o.total.toStringAsFixed(0)} ₪',
-                  style: const TextStyle(fontSize: 10, color: AppColors.gray, fontFamily: 'Cairo')),
+                  style: const TextStyle(fontSize: 11, color: AppColors.gray, fontFamily: 'Cairo')),
               ]),
             ),
           ]),
@@ -164,7 +165,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               else
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadows.card),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
                   child: Column(children: [
                     _TimelineRow(icon: '✓', title: s.orderConfirmed, sub: o.createdAtHuman ?? '', state: idx >= 1 ? _TS.done : (idx == 0 ? _TS.active : _TS.pending), isLast: false),
                     _TimelineRow(icon: '📦', title: s.orderProcessing, state: idx >= 2 ? _TS.done : (idx == 1 ? _TS.active : _TS.pending), isLast: false),
@@ -181,17 +182,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 14),
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.lg), boxShadow: AppShadows.card),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
                   child: Row(children: [
                     Container(
                       width: 44, height: 44,
-                      decoration: BoxDecoration(color: AppColors.blueLight, borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(color: AppColors.blueLight, borderRadius: BorderRadius.circular(12)),
                       alignment: Alignment.center,
-                      child: const Text('🚚', style: TextStyle(fontSize: 22)),
+                      child: const Icon(Icons.local_shipping_outlined, size: 22, color: AppColors.blue),
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(s.trackingNumberLabel, style: const TextStyle(color: AppColors.gray, fontSize: 10, fontFamily: 'Cairo')),
+                      Text(s.trackingNumberLabel, style: const TextStyle(color: AppColors.gray, fontSize: 11, fontFamily: 'Cairo')),
                       Text(o.roadfnTrackingNumber!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, fontFamily: 'Cairo', color: AppColors.text)),
                       if (o.roadfnStatus != null && o.roadfnStatus!.isNotEmpty)
                         Text(o.roadfnStatus!, style: const TextStyle(fontSize: 11, fontFamily: 'Cairo', color: AppColors.blue)),
@@ -203,20 +204,20 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               if (o.status == 'shipped')
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.lg), boxShadow: AppShadows.card),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
                   child: Row(children: [
                     Container(
                       width: 44, height: 44,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [AppColors.blue, AppColors.blueDark]),
-                        borderRadius: BorderRadius.circular(14),
+                        color: AppColors.blue,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
-                      child: const Text('🚗', style: TextStyle(fontSize: 22)),
+                      child: const Icon(Icons.local_shipping_rounded, size: 22, color: Colors.white),
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(s.driver, style: const TextStyle(color: AppColors.gray, fontSize: 10, fontFamily: 'Cairo')),
+                      Text(s.driver, style: const TextStyle(color: AppColors.gray, fontSize: 11, fontFamily: 'Cairo')),
                       Text(s.deliveryTeam, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, fontFamily: 'Cairo', color: AppColors.text)),
                     ])),
                     GestureDetector(
@@ -246,15 +247,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               // Items list
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.lg), boxShadow: AppShadows.card),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(s.productsLabel, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: AppColors.text)),
+                  Text(s.productsLabel, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: AppColors.text)),
                   const SizedBox(height: 10),
                   ...o.items.map((it) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         child: SizedBox(width: 50, height: 50, child: it.productImage != null
                           ? CachedNetworkImage(imageUrl: it.productImage!, fit: BoxFit.cover)
                           : Container(color: AppColors.grayBg, child: const Icon(Icons.image_not_supported))),
@@ -266,7 +267,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           style: const TextStyle(color: AppColors.gray, fontSize: 11, fontFamily: 'Cairo')),
                       ])),
                       Text('${it.total.toStringAsFixed(0)} ₪',
-                        style: const TextStyle(color: AppColors.blue, fontWeight: FontWeight.w900, fontFamily: 'Cairo')),
+                        style: const TextStyle(color: AppColors.blue, fontWeight: FontWeight.w700, fontFamily: 'Cairo')),
                     ]),
                   )),
                 ]),
@@ -277,7 +278,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               // Totals
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.lg), boxShadow: AppShadows.card),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.md), boxShadow: AppShadows.card),
                 child: Column(children: [
                   _row(s.subtotalLabel, '${o.subtotal.toStringAsFixed(0)} ₪'),
                   if (o.discountAmount > 0) _row(s.discountLabel, '− ${o.discountAmount.toStringAsFixed(0)} ₪', valueColor: AppColors.success),
@@ -286,10 +287,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     valueColor: o.deliveryFee == 0 ? AppColors.success : null),
                   const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Divider()),
                   Row(children: [
-                    Text(s.totalLabel, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'Cairo', color: AppColors.text)),
+                    Text(s.totalLabel, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, fontFamily: 'Cairo', color: AppColors.text)),
                     const Spacer(),
                     Text('${o.total.toStringAsFixed(0)} ₪',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.blue, fontFamily: 'Cairo')),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.blue, fontFamily: 'Cairo')),
                   ]),
                 ]),
               ),
@@ -307,7 +308,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.danger),
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                   ),
                 ),
@@ -377,7 +378,7 @@ class _TimelineRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: textColor, fontFamily: 'Cairo')),
             if (sub != null && sub!.isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub!, style: const TextStyle(fontSize: 10, color: AppColors.gray, fontFamily: 'Cairo'))),
+              Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub!, style: const TextStyle(fontSize: 11, color: AppColors.gray, fontFamily: 'Cairo'))),
           ]),
         )),
       ]),

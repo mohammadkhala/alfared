@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'tokens.dart';
+
 class AppColors {
   static const Color blue       = Color(0xFF1B3B8C);
   static const Color blueDark   = Color(0xFF0F2660);
@@ -26,21 +28,15 @@ class AppColors {
   static const Color darkGray   = Color(0xFF94A3B8);
 }
 
-class AppRadius {
-  static const double xs = 8;
-  static const double sm = 10;
-  static const double md = 14;
-  static const double lg = 16;
-  static const double xl = 18;
-  static const double xxl = 22;
-}
 
+/// Deprecated: use [AppElevation] in tokens.dart. Kept so untouched screens
+/// still compile; the orange glow is gone either way.
 class AppShadows {
   static List<BoxShadow> card = [
-    BoxShadow(color: const Color(0xFF000000).withValues(alpha: 0.08), blurRadius: 20, offset: const Offset(0, 4)),
+    BoxShadow(color: const Color(0xFF000000).withValues(alpha: 0.05), blurRadius: 3, offset: const Offset(0, 1)),
   ];
   static List<BoxShadow> elevated = [
-    BoxShadow(color: const Color(0xFFE8711A).withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 8)),
+    BoxShadow(color: const Color(0xFF000000).withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 4)),
   ];
 }
 
@@ -56,35 +52,42 @@ class AppTheme {
         primary: AppColors.blue, secondary: AppColors.orange,
         surface: Colors.white, error: AppColors.danger,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.white, foregroundColor: AppColors.blue, elevation: 0, centerTitle: true,
-        titleTextStyle: TextStyle(color: AppColors.blue, fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w900),
+        titleTextStyle: AppType.title.on(AppColors.blue),
         iconTheme: IconThemeData(color: AppColors.blue),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.orange, foregroundColor: Colors.white, elevation: 0,
-          textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: AppType.button,
+          minimumSize: const Size.fromHeight(AppSize.button),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+          shape: RoundedRectangleBorder(borderRadius: AppShape.rMd),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true, fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.orange, width: 1.8)),
-        labelStyle: const TextStyle(color: AppColors.gray, fontFamily: 'Cairo'),
+        border: OutlineInputBorder(borderRadius: AppShape.rMd, borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
+        enabledBorder: OutlineInputBorder(borderRadius: AppShape.rMd, borderSide: const BorderSide(color: AppColors.border, width: 1.2)),
+        focusedBorder: OutlineInputBorder(borderRadius: AppShape.rMd, borderSide: const BorderSide(color: AppColors.orange, width: 1.8)),
+        labelStyle: AppType.body.on(AppColors.gray),
       ),
-      cardTheme: CardThemeData(color: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-      textTheme: const TextTheme(
-        headlineLarge:  TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900, color: AppColors.blue),
-        headlineMedium: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w800, color: AppColors.blue),
-        titleLarge:     TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w800),
-        bodyLarge:      TextStyle(fontFamily: 'Cairo', fontSize: 14, color: AppColors.text),
-        bodyMedium:     TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.text),
-        labelLarge:     TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+      cardTheme: CardThemeData(color: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: AppShape.rMd)),
+      textTheme: TextTheme(
+        // Seven roles from AppType, tinted for this brightness. Screens should
+        // read from Theme.of(context).textTheme rather than restating
+        // fontFamily/size/weight inline.
+        headlineLarge:  AppType.display.on(AppColors.blue),
+        headlineMedium: AppType.title.on(AppColors.blue),
+        titleLarge:     AppType.title.on(AppColors.text),
+        titleMedium:    AppType.subtitle.on(AppColors.text),
+        bodyLarge:      AppType.body.on(AppColors.text),
+        bodyMedium:     AppType.body.on(AppColors.text),
+        bodySmall:      AppType.caption.on(AppColors.text),
+        labelLarge:     AppType.button.on(AppColors.text),
+        labelSmall:     AppType.micro.on(AppColors.text),
       ),
     );
   }
@@ -101,35 +104,43 @@ class AppTheme {
         surface: AppColors.darkCard, error: AppColors.danger,
         onSurface: AppColors.darkText,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.darkCard, foregroundColor: AppColors.darkText, elevation: 0, centerTitle: true,
-        titleTextStyle: TextStyle(color: AppColors.darkText, fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w900),
+        titleTextStyle: AppType.title.on(AppColors.darkText),
         iconTheme: IconThemeData(color: AppColors.darkText),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.orange, foregroundColor: Colors.white, elevation: 0,
-          textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: AppType.button,
+          minimumSize: const Size.fromHeight(AppSize.button),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+          shape: RoundedRectangleBorder(borderRadius: AppShape.rMd),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true, fillColor: AppColors.darkCard,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.darkBorder, width: 1.2)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.darkBorder, width: 1.2)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.orange, width: 1.8)),
-        labelStyle: const TextStyle(color: AppColors.darkGray, fontFamily: 'Cairo'),
+        border: OutlineInputBorder(borderRadius: AppShape.rMd, borderSide: const BorderSide(color: AppColors.darkBorder, width: 1.2)),
+        enabledBorder: OutlineInputBorder(borderRadius: AppShape.rMd, borderSide: const BorderSide(color: AppColors.darkBorder, width: 1.2)),
+        focusedBorder: OutlineInputBorder(borderRadius: AppShape.rMd, borderSide: const BorderSide(color: AppColors.orange, width: 1.8)),
+        labelStyle: AppType.body.on(AppColors.darkGray),
       ),
-      cardTheme: const CardThemeData(color: AppColors.darkCard, elevation: 0),
-      textTheme: const TextTheme(
-        headlineLarge:  TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w900, color: AppColors.darkText),
-        headlineMedium: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w800, color: AppColors.darkText),
-        titleLarge:     TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w800, color: AppColors.darkText),
-        bodyLarge:      TextStyle(fontFamily: 'Cairo', fontSize: 14, color: AppColors.darkText),
-        bodyMedium:     TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.darkText),
-        labelLarge:     TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, color: AppColors.darkText),
+      cardTheme: CardThemeData(color: AppColors.darkCard, elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: AppShape.rMd)),
+      textTheme: TextTheme(
+        // Seven roles from AppType, tinted for this brightness. Screens should
+        // read from Theme.of(context).textTheme rather than restating
+        // fontFamily/size/weight inline.
+        headlineLarge:  AppType.display.on(AppColors.darkText),
+        headlineMedium: AppType.title.on(AppColors.darkText),
+        titleLarge:     AppType.title.on(AppColors.darkText),
+        titleMedium:    AppType.subtitle.on(AppColors.darkText),
+        bodyLarge:      AppType.body.on(AppColors.darkText),
+        bodyMedium:     AppType.body.on(AppColors.darkText),
+        bodySmall:      AppType.caption.on(AppColors.darkText),
+        labelLarge:     AppType.button.on(AppColors.darkText),
+        labelSmall:     AppType.micro.on(AppColors.darkText),
       ),
     );
   }
