@@ -157,52 +157,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     _CategoryStories(categories: _categories),
                     const SizedBox(height: 24),
 
-                    // 4) Flash Sale + Offers
-                    if (_offers.isNotEmpty || _offerBanners.isNotEmpty) ...[
-                      _FlashSaleSection(banners: _offerBanners, offers: _offers),
-                      const SizedBox(height: 24),
-                    ],
-
-                    // 5) Recently viewed
-                    if (_recent.isNotEmpty) ...[
-                      _SectionHeader(title: s.sectionRecentlyViewed),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        height: ProductCard.heightFor(155),
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          itemCount: _recent.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 10),
-                          itemBuilder: (_, i) => SizedBox(width: 155,
-                            child: ProductCard(product: _recent[i])),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-
-                    // 6) Loyalty mid-feed card
-                    if (user != null && user.loyaltyPoints > 0) ...[
-                      _LoyaltyFeedCard(user: user),
-                      const SizedBox(height: 24),
-                    ],
-
-                    // 7) Bestsellers grid (🔥 badge)
-                    if (_featured.isNotEmpty) ...[
-                      _SectionHeader(
-                        title: s.sectionBestseller,
-                        onSeeAll: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductsScreen())),
-                      ),
-                      const SizedBox(height: 10),
-                      _ProductGrid(
-                        products: _featured.take(4).toList(),
-                        badgeLabel: s.badgeTrending,
-                        badgeColor: const Color(0xFFEF4444),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-
-                    // 8) New arrivals (⚡ badge)
+                    // 4) New arrivals — straight after the categories, the
+                    //    same order the website uses, so what is new is the
+                    //    first thing a returning customer meets.
                     if (_newArrivals.isNotEmpty) ...[
                       _SectionHeader(title: s.sectionNewArrivals),
                       const SizedBox(height: 10),
@@ -220,6 +177,51 @@ class _HomeScreenState extends State<HomeScreen> {
                               badgeColor: AppColors.blue,
                             )),
                         ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // 5) Flash Sale + Offers
+                    if (_offers.isNotEmpty || _offerBanners.isNotEmpty) ...[
+                      _FlashSaleSection(banners: _offerBanners, offers: _offers),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // 6) Recently viewed
+                    if (_recent.isNotEmpty) ...[
+                      _SectionHeader(title: s.sectionRecentlyViewed),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: ProductCard.heightFor(155),
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          itemCount: _recent.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 10),
+                          itemBuilder: (_, i) => SizedBox(width: 155,
+                            child: ProductCard(product: _recent[i])),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // 7) Loyalty mid-feed card
+                    if (user != null && user.loyaltyPoints > 0) ...[
+                      _LoyaltyFeedCard(user: user),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // 8) Bestsellers grid (🔥 badge)
+                    if (_featured.isNotEmpty) ...[
+                      _SectionHeader(
+                        title: s.sectionBestseller,
+                        onSeeAll: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductsScreen())),
+                      ),
+                      const SizedBox(height: 10),
+                      _ProductGrid(
+                        products: _featured.take(4).toList(),
+                        badgeLabel: s.badgeTrending,
+                        badgeColor: const Color(0xFFEF4444),
                       ),
                       const SizedBox(height: 24),
                     ],
