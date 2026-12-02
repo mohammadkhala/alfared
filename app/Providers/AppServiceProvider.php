@@ -55,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
                 foreach ([
                     'hero','categories','featured','new','bestsellers','brands',
                     'sale','hero_cards','hero_slides','offer_banners','promo_banners',
+                    'marquee',
                 ] as $key) {
                     Cache::forget("home:{$loc}:{$key}");
                 }
@@ -98,5 +99,7 @@ class AppServiceProvider extends ServiceProvider
         Brand::deleted($bustBrand);
         \App\Models\HeroSlide::saved($bust);
         \App\Models\HeroSlide::deleted($bust);
+        \App\Models\MarqueeItem::saved($bust);
+        \App\Models\MarqueeItem::deleted($bust);
     }
 }

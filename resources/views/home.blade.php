@@ -257,19 +257,20 @@
 @endif
 
 {{-- ═══════════════════ MARQUEE ═══════════════════ --}}
+{{-- Phrases come from التسويق → الشريط المتحرك in the admin panel.
+     No active items → the whole strip is hidden. --}}
+@if(isset($marqueeItems) && $marqueeItems->count())
 <div class="marquee-wrap">
   <div class="marquee">
+    {{-- Duplicated once so the loop has no visible gap mid-scroll. --}}
     @for($i=0;$i<2;$i++)
-      <span>{{ __('feat_authentic_title') }}</span>
-      <span>{{ __('feat_delivery_title') }}</span>
-      <span>{{ __('feat_cod_title') }}</span>
-      <span>{{ __('products_count') }}</span>
-      <span>{{ __('location') }}</span>
-      <span>{{ __('section_brands_title') }}</span>
-      <span>{{ __('free_shipping_msg') }}</span>
+      @foreach($marqueeItems as $item)
+        <span>{{ $item->text() }}</span>
+      @endforeach
     @endfor
   </div>
 </div>
+@endif
 
 {{-- ═══════════════════ NEW ARRIVALS ═══════════════════ --}}
 @if(isset($newProducts) && $newProducts->count())

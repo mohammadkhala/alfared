@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Banner;
 use App\Models\HeroSlide;
+use App\Models\MarqueeItem;
 use App\Models\Brand;
 use App\Models\FlashSale;
 use Illuminate\Support\Collection;
@@ -117,6 +118,11 @@ class HomeController extends Controller
             );
         });
 
+        // The scrolling strip under the hero. No active items → the strip
+        // is hidden entirely, which is how an admin turns it off.
+        $marqueeItems = Cache::remember("home:{$loc}:marquee", $ttl, fn () =>
+            MarqueeItem::active()->get());
+
         // Homepage hero slider. Cached with the rest of the home data and
         // busted on the 'hero_slides' key when a slide is saved.
         $heroSlides = Cache::remember("home:{$loc}:hero_slides", $ttl, fn () =>
@@ -125,7 +131,8 @@ class HomeController extends Controller
         return view('home', compact(
             'heroBanners', 'categories', 'featuredProducts',
             'newProducts', 'bestSellers', 'brands', 'heroProducts',
-            'offerProducts', 'offerBanners', 'promoBanners', 'flashSale', 'heroSlides'
+            'offerProducts', 'offerBanners', 'promoBanners', 'flashSale', 'heroSlides',
+            'marqueeItems'
         ));
     }
 
