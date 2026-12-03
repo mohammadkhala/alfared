@@ -36,6 +36,44 @@ class MarqueeItemResource extends Resource
                     Forms\Components\TextInput::make('text_en')->label('🇬🇧 الإنجليزية')
                         ->maxLength(120)
                         ->helperText('يُترك فارغاً → تظهر العبارة العربية.'),
+
+                    // ── زر الترجمة التلقائية ─────────────────────────
+                    Forms\Components\Actions::make([
+                        Forms\Components\Actions\Action::make('auto_translate_marquee')
+                            ->label('🌐 ترجم تلقائياً ← إنجليزي + عبري')
+                            ->color('info')
+                            ->icon('heroicon-o-language')
+                            ->requiresConfirmation()
+                            ->modalHeading('ترجمة العبارة')
+                            ->modalDescription('سيتم ترجمة العبارة العربية إلى الإنجليزية والعبرية.')
+                            ->modalSubmitActionLabel('ترجم الآن')
+                            ->action(function (Forms\Get $get, Forms\Set $set) {
+                                $translator = app(\App\Services\TranslationService::class);
+                                $textAr = trim($get('text_ar') ?? '');
+                                if ($textAr === '') return;
+
+                                $errors = [];
+
+                                $en = $translator->translate($textAr, 'ar', 'en');
+                                if ($en) $set('text_en', mb_substr($en, 0, 120));
+                                else     $errors[] = 'الإنجليزية';
+
+                                $he = $translator->translate($textAr, 'ar', 'he');
+                                if ($he) $set('text_he', mb_substr($he, 0, 120));
+                                else     $errors[] = 'العبرية';
+
+                                if (empty($errors)) {
+                                    \Filament\Notifications\Notification::make()
+                                        ->title('تمت الترجمة بنجاح ✅')
+                                        ->success()->duration(5000)->send();
+                                } else {
+                                    \Filament\Notifications\Notification::make()
+                                        ->title('فشل: ' . implode('، ', $errors))
+                                        ->warning()->duration(7000)->send();
+                                }
+                            })
+                            ->visible(fn (Forms\Get $get) => filled(trim($get('text_ar') ?? ''))),
+                    ])->columnSpanFull(),
                 ])->columns(2),
 
             Forms\Components\Section::make('الإعدادات')->schema([
