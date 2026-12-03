@@ -150,12 +150,12 @@ open ios/Runner.xcworkspace
 **الباقي:**
 1. بعد موافقة جوجل: Publishing overview ثم Publish.
 2. فحص الإشعارات على جهاز حقيقي (آيفون وأندرويد): اعمل طلب وغيّر حالته من لوحة التحكم.
-3. النسخ الجاية: رقم نسخة iOS لازم يكون أعلى من 1.4.0، ورقم البناء لازم يكون 17 أو أكثر.
+3. النسخ الجاية: رقم النسخة موحّد الآن في `pubspec.yaml` على `1.4.1+17`، فيخدم المتجرين معاً — لا حاجة لرايات `--build-name` بعد اليوم. (كان iOS على 1.4.0 وأندرويد على 1.1.5، فرُفع أندرويد ليلحق؛ قفز الرقم لا يضرّ Play.)
 
 **أوامر البناء المستخدمة:**
 ```bash
 export PATH="$HOME/development/flutter-3.44.2/bin:$PATH"
-flutter build ipa --release --build-name=1.4.0 --build-number=16 --export-method app-store
+flutter build ipa --release --build-name=1.4.0 --build-number=16 --export-method app-store   # الرايات لم تعد لازمة: الرقم موحّد في pubspec
 flutter build appbundle --release
 ```
 
@@ -256,7 +256,9 @@ Track orders easily, checkout with city and neighborhood, plus dark mode and sho
 - **Android:** Package `pss.alfared.shop` — يُوقَّع بـ `android/alfared-release.jks` (alias `alfared`)، بصمته المطابقة لـ Play:
   `SHA1: 61:01:F7:48:0A:FB:EA:7F:A1:87:33:C8:D5:BD:AB:01:85:A5:08:77`
   (المفتاح القديم `upload-keystore.jks` ببصمة `68:01:2B:...` مرفوض من Play — لا تستخدمه)
-- **iOS — رقم النسخة:** نسخة المتجر الحالية 1.4.0؛ أي نسخة iOS جديدة يجب أن يكون رقمها أعلى من 1.4.0
+- **رقم النسخة:** موحّد للمتجرين في `pubspec.yaml` (حالياً `1.4.1+17`). ابنِ بلا رايات:
+  `flutter build ipa --release --export-method app-store` و `flutter build appbundle --release`.
+  الشرطان اللذان فرضا التوحيد: نسخة iOS يجب أن تتجاوز 1.4.0، ورقم البناء يجب أن يتجاوز 16 على المتجرين.
 
 ## الميزات
 
