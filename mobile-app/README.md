@@ -9,20 +9,19 @@
 |----------|--------|
 | اسم التطبيق | شركة أبناء الفريد |
 | Bundle ID (iOS) | `com.alfared.alfaredApp` |
-| Package Name (Android) | `ps.alfared.shop` |
+| Package Name (Android) | `pss.alfared.shop` |
 | Firebase Project | `alfared-app` |
 | API Base URL | `https://alfared.ps/api/v1` |
 | Development Team (iOS) | `PFK6UK85DW` |
-| Keystore (Android) | `android/app/upload-keystore.jks` |
-| Keystore Password | `alfared2024` |
-| Key Alias | `upload` |
+| Keystore (Android) | `android/alfared-release.jks` (غير موجود في الريبو — من مستودع المفاتيح الخاص) |
+| Key Alias | `alfared` |
 
 ## المتطلبات
 
-- Flutter SDK >= 3.22
-- Dart >= 3.4
+- Flutter SDK >= 3.44 (البناء الحالي بـ 3.44.2)
+- Dart >= 3.12
 - Android Studio أو VS Code مع Flutter plugin
-- Xcode >= 15 (لـ iOS)
+- Xcode >= 15 (لـ iOS) — أقل نسخة iOS يدعمها التطبيق: 15.0
 - حساب Firebase للإشعارات
 - macOS لبناء iOS
 
@@ -73,7 +72,7 @@ lib/
 
 ### Android
 - الملف: `android/app/google-services.json`
-- Package: `ps.alfared.shop`
+- Package: `pss.alfared.shop`
 - Firebase Project: `alfared-app`
 
 ### iOS
@@ -81,7 +80,7 @@ lib/
 - Bundle: `com.alfared.alfaredApp`
 - AppDelegate مُعد مع `FirebaseApp.configure()`
 - Background Modes: `fetch` + `remote-notification`
-- Entitlements: `aps-environment = development`
+- Entitlements: `aps-environment = production` (مطلوب لنسخة App Store)
 
 ### إرسال إشعار تجريبي على iOS Simulator
 ```bash
@@ -130,6 +129,36 @@ open ios/Runner.xcworkspace
 - Automatic Signing مع Development Team: `PFK6UK85DW`
 - Apple Developer: Mustafa Albustanji (BGQR7CF8MH)
 
+## سجل الإصدارات
+
+### 3 ديسمبر 2026: iOS 1.4.0 (16) و Android 1.1.5 (16)
+
+| المتجر | النسخة | الحالة |
+|--------|--------|--------|
+| App Store | 1.4.0 (بناء 16) | أُرسلت للمراجعة، والإصدار تلقائي بعد الموافقة |
+| Google Play | 1.1.5 (بناء 16) على Production، لكل المستخدمين | أُرسلت للمراجعة؛ **Managed publishing مفعّل**: بعد الموافقة لازم تضغط Publish من Publishing overview |
+
+**شو انعمل:**
+- بناء بـ Flutter 3.44.2 من مجلد خاص (`~/development/flutter-3.44.2`)؛ Flutter العام (Homebrew 3.38) قديم على المشروع.
+- iOS: ملف Firebase جديد مسجّل على `com.alfared.alfaredApp` (الملف القديم كان على `ps.alfared.shop`، وعشان هيك الإشعارات ما كانت توصل)، والإشعارات على production، وأقل نسخة iOS صارت 15.0، وSwift Package Manager موقوف.
+- كود الإشعارات: التطبيق صار يستنى رمز APNs قبل ما يطلب رمز FCM (من المبرمج).
+- Android: التوقيع بـ `alfared-release.jks` (alias `alfared`)، والبصمة مطابقة لـ Play.
+- رقم نسخة iOS على المتجر كان 1.3، فبنينا الآيفون بـ `--build-name=1.4.0 --build-number=16`.
+- جاوبنا أسئلة أبل الجديدة للتصنيف العمري (كلها لا، وضل التصنيف 4+).
+- التطبيق اشتغل على المحاكي: الرئيسية بتحمّل من الـ API، والتطبيق بيطلب إذن الإشعارات.
+
+**الباقي:**
+1. بعد موافقة جوجل: Publishing overview ثم Publish.
+2. فحص الإشعارات على جهاز حقيقي (آيفون وأندرويد): اعمل طلب وغيّر حالته من لوحة التحكم.
+3. النسخ الجاية: رقم نسخة iOS لازم يكون أعلى من 1.4.0، ورقم البناء لازم يكون 17 أو أكثر.
+
+**أوامر البناء المستخدمة:**
+```bash
+export PATH="$HOME/development/flutter-3.44.2/bin:$PATH"
+flutter build ipa --release --build-name=1.4.0 --build-number=16 --export-method app-store
+flutter build appbundle --release
+```
+
 ## الإصلاحات المطبّقة
 
 ### 1. إصلاح روابط الصور (ImageHelper)
@@ -147,6 +176,21 @@ open ios/Runner.xcworkspace
 - إضافة Firebase + Push Notification capabilities
 
 ## نصوص المتجر (App Store / Google Play)
+
+### ما الجديد — iOS 1.4.0 (16) / Android 1.1.5 (16)
+```
+شكل جديد للتطبيق، فيديو للمنتجات، ترجمة كاملة، إمكانية إلغاء الطلب، وتحسين الإشعارات.
+```
+
+### ما الجديد — What's New (1.1.3+14)
+```
+تتبع طلبك بسهولة، وادفع باختيار المدينة والحي، مع وضع داكن وتحسينات التسوق.
+```
+
+English:
+```
+Track orders easily, checkout with city and neighborhood, plus dark mode and shopping improvements.
+```
 
 ### اسم التطبيق
 ```
@@ -202,9 +246,17 @@ open ios/Runner.xcworkspace
 ### التصنيف العمري
 - 4+ (بدون محتوى مقيد)
 
-### التشفير
-- يستخدم Standard encryption (HTTPS/TLS)
-- غير متوفر في فرنسا
+### التشفير (App Encryption Documentation)
+- يستخدم فقط تشفير النظام: HTTPS/TLS + Keychain (`flutter_secure_storage`)
+- في App Store Connect اختر: **None of the algorithms mentioned above**
+- لا خوارزميات خاصة (proprietary) ولا تشفير إضافي منفّذ داخل التطبيق
+
+### التوقيع
+- **iOS:** Automatic Signing — Team `PFK6UK85DW` (Mustafa Albustanji) — Bundle ID `com.alfared.alfaredApp`
+- **Android:** Package `pss.alfared.shop` — يُوقَّع بـ `android/alfared-release.jks` (alias `alfared`)، بصمته المطابقة لـ Play:
+  `SHA1: 61:01:F7:48:0A:FB:EA:7F:A1:87:33:C8:D5:BD:AB:01:85:A5:08:77`
+  (المفتاح القديم `upload-keystore.jks` ببصمة `68:01:2B:...` مرفوض من Play — لا تستخدمه)
+- **iOS — رقم النسخة:** نسخة المتجر الحالية 1.4.0؛ أي نسخة iOS جديدة يجب أن يكون رقمها أعلى من 1.4.0
 
 ## الميزات
 
