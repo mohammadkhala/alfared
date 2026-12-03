@@ -129,6 +129,36 @@ open ios/Runner.xcworkspace
 - Automatic Signing مع Development Team: `PFK6UK85DW`
 - Apple Developer: Mustafa Albustanji (BGQR7CF8MH)
 
+## سجل الإصدارات
+
+### 3 ديسمبر 2026: iOS 1.4.0 (16) و Android 1.1.5 (16)
+
+| المتجر | النسخة | الحالة |
+|--------|--------|--------|
+| App Store | 1.4.0 (بناء 16) | أُرسلت للمراجعة، والإصدار تلقائي بعد الموافقة |
+| Google Play | 1.1.5 (بناء 16) على Production، لكل المستخدمين | أُرسلت للمراجعة؛ **Managed publishing مفعّل**: بعد الموافقة لازم تضغط Publish من Publishing overview |
+
+**شو انعمل:**
+- بناء بـ Flutter 3.44.2 من مجلد خاص (`~/development/flutter-3.44.2`)؛ Flutter العام (Homebrew 3.38) قديم على المشروع.
+- iOS: ملف Firebase جديد مسجّل على `com.alfared.alfaredApp` (الملف القديم كان على `ps.alfared.shop`، وعشان هيك الإشعارات ما كانت توصل)، والإشعارات على production، وأقل نسخة iOS صارت 15.0، وSwift Package Manager موقوف.
+- كود الإشعارات: التطبيق صار يستنى رمز APNs قبل ما يطلب رمز FCM (من المبرمج).
+- Android: التوقيع بـ `alfared-release.jks` (alias `alfared`)، والبصمة مطابقة لـ Play.
+- رقم نسخة iOS على المتجر كان 1.3، فبنينا الآيفون بـ `--build-name=1.4.0 --build-number=16`.
+- جاوبنا أسئلة أبل الجديدة للتصليف العمري (كلها لا، وضل التصنيف 4+).
+- التطبيق اشتغل على المحاكي: الرئيسية بتحمّل من الـ API، والتطبيق بيطلب إذن الإشعارات.
+
+**الباقي:**
+1. بعد موافقة جوجل: Publishing overview ثم Publish.
+2. فحص الإشعارات على جهاز حقيقي (آيفون وأندرويد): اعمل طلب وغيّر حالته من لوحة التحكم.
+3. النسخ الجاية: رقم نسخة iOS لازم يكون أعلى من 1.4.0، ورقم البناء لازم يكون 17 أو أكثر.
+
+**أوامر البناء المستخدمة:**
+```bash
+export PATH="$HOME/development/flutter-3.44.2/bin:$PATH"
+flutter build ipa --release --build-name=1.4.0 --build-number=16 --export-method app-store
+flutter build appbundle --release
+```
+
 ## الإصلاحات المطبّقة
 
 ### 1. إصلاح روابط الصور (ImageHelper)
