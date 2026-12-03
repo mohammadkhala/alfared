@@ -45,3 +45,16 @@ scan_arabic.txt
 
 # local DB backups
 /storage/app/private/backups
+
+# Apple APNs signing keys — these are uploaded to Firebase by hand and the
+# app never reads them. One was committed and served from the web root; a
+# key belongs nowhere near the repo.
+*.p8
+*.pem
+
+# Server backups downloaded into the project folder. They sit in the web
+# root, so they must never be committed and must never be left here.
+/backup-*
+/*.gz
+/*.tar
+/*.zip
