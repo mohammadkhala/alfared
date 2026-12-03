@@ -34,6 +34,46 @@ class DeliveryZoneResource extends Resource
                     Forms\Components\TextInput::make('name_he')->label('الاسم (عبري)')->maxLength(255),
                     Forms\Components\TextInput::make('name_en')->label('الاسم (انجليزي)')->maxLength(255),
                 ]),
+                // ── زر الترجمة التلقائية ─────────────────────────────
+                // المزامنة من رودفنتي تملأ الأسماء الثلاثة، وأمر
+                // zones:translate يترجم الدفعة كاملة — هذا الزر
+                // للمنطقة الواحدة تُضاف أو تُصحَّح يدوياً.
+                Forms\Components\Actions::make([
+                    Forms\Components\Actions\Action::make('auto_translate_zone')
+                        ->label('🌐 ترجم تلقائياً ← إنجليزي + عبري')
+                        ->color('info')
+                        ->icon('heroicon-o-language')
+                        ->requiresConfirmation()
+                        ->modalHeading('ترجمة اسم المنطقة')
+                        ->modalDescription('سيتم ترجمة الاسم العربي إلى الإنجليزية والعبرية. راجع الناتج — أسماء الأماكن قد تُترجم حرفياً.')
+                        ->modalSubmitActionLabel('ترجم الآن')
+                        ->action(function (Forms\Get $get, Forms\Set $set) {
+                            $translator = app(\App\Services\TranslationService::class);
+                            $nameAr = trim($get('name_ar') ?? '');
+                            if ($nameAr === '') return;
+
+                            $errors = [];
+
+                            $en = $translator->translate($nameAr, 'ar', 'en');
+                            if ($en) $set('name_en', mb_substr($en, 0, 255));
+                            else     $errors[] = 'الإنجليزية';
+
+                            $he = $translator->translate($nameAr, 'ar', 'he');
+                            if ($he) $set('name_he', mb_substr($he, 0, 255));
+                            else     $errors[] = 'العبرية';
+
+                            if (empty($errors)) {
+                                \Filament\Notifications\Notification::make()
+                                    ->title('تمت الترجمة — راجع الاسم قبل الحفظ ✅')
+                                    ->success()->duration(6000)->send();
+                            } else {
+                                \Filament\Notifications\Notification::make()
+                                    ->title('فشل: ' . implode('، ', $errors))
+                                    ->warning()->duration(7000)->send();
+                            }
+                        })
+                        ->visible(fn (Forms\Get $get) => filled(trim($get('name_ar') ?? ''))),
+                ])->columnSpanFull(),
             ]),
 
             Forms\Components\Section::make('رسوم الشحن')
