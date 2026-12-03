@@ -1,8 +1,8 @@
 import 'dart:io';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import '../models/user.dart';
 import '../services/api_service.dart' show ApiService, ApiException;
+import '../services/fcm_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   AppUser? _user;
@@ -52,9 +52,10 @@ class AuthProvider extends ChangeNotifier {
   /// Runs in the background — never throws or blocks the caller.
   Future<void> _syncFcmToken() async {
     try {
-      final token = await FirebaseMessaging.instance
-          .getToken()
-          .timeout(const Duration(seconds: 8));
+      // Goes through FcmService so iOS waits for its APNs token first —
+      // asking Firebase directly here returned null on every iPhone.
+      final token = await FcmService.fetchToken()
+          .timeout(const Duration(seconds: 12));
       if (token == null) return;
       await ApiService.instance.put('/auth/fcm-token', data: {
         'fcm_token':   token,
