@@ -28,10 +28,40 @@
     <form action="{{ route('login.submit') }}" method="POST">
       @csrf
 
-      <div style="margin-bottom:16px;">
-        <label style="display:block;font-size:14px;font-weight:600;color:#374151;margin-bottom:6px;">رقم الهاتف</label>
+      @php $emailMode = old('login_method') === 'email'; @endphp
+      <input type="hidden" name="login_method" id="loginMethod" value="{{ $emailMode ? 'email' : 'phone' }}"/>
+
+      {{-- Phone and e-mail both unlock the same account; the phone field is a
+           composite widget so the two cannot share one input. --}}
+      <div role="tablist" aria-label="طريقة تسجيل الدخول"
+           style="display:flex;gap:6px;background:#F3F4F6;border-radius:12px;padding:4px;margin-bottom:16px;">
+        <button type="button" role="tab" id="tabPhone" aria-controls="panePhone"
+          aria-selected="{{ $emailMode ? 'false' : 'true' }}" tabindex="{{ $emailMode ? '-1' : '0' }}"
+          onclick="setLoginMethod('phone')"
+          style="flex:1;min-height:44px;border:none;border-radius:9px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;transition:background .15s,color .15s;">
+          رقم الهاتف
+        </button>
+        <button type="button" role="tab" id="tabEmail" aria-controls="paneEmail"
+          aria-selected="{{ $emailMode ? 'true' : 'false' }}" tabindex="{{ $emailMode ? '0' : '-1' }}"
+          onclick="setLoginMethod('email')"
+          style="flex:1;min-height:44px;border:none;border-radius:9px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;transition:background .15s,color .15s;">
+          البريد الإلكتروني
+        </button>
+      </div>
+
+      <div id="panePhone" role="tabpanel" aria-labelledby="tabPhone" style="margin-bottom:16px;{{ $emailMode ? 'display:none;' : '' }}">
         <x-phone-input name="phone" :value="old('phone')" :required="true"/>
         @error('phone')<p style="color:#EF4444;font-size:12px;margin:4px 0 0;">{{ $message }}</p>@enderror
+      </div>
+
+      <div id="paneEmail" role="tabpanel" aria-labelledby="tabEmail" style="margin-bottom:16px;{{ $emailMode ? '' : 'display:none;' }}">
+        <input type="email" name="email" id="loginEmail" dir="ltr" autocomplete="email"
+          aria-label="البريد الإلكتروني"
+          inputmode="email" placeholder="name@example.com" value="{{ old('email') }}"
+          required
+          style="width:100%;padding:13px 16px;border:1.5px solid #E5E7EB;border-radius:12px;font-family:inherit;font-size:15px;box-sizing:border-box;text-align:start;transition:border-color .2s;"
+          onfocus="this.style.borderColor='#1B3B8C'" onblur="this.style.borderColor='#E5E7EB'"/>
+        @error('email')<p style="color:#EF4444;font-size:12px;margin:4px 0 0;">{{ $message }}</p>@enderror
       </div>
 
       <div style="margin-bottom:24px;">
@@ -69,6 +99,51 @@
 
 @push('scripts')
 <script>
+function setLoginMethod(method, focus = true) {
+  document.getElementById('loginMethod').value = method;
+
+  const panes = { phone: document.getElementById('panePhone'), email: document.getElementById('paneEmail') };
+  const tabs  = { phone: document.getElementById('tabPhone'),  email: document.getElementById('tabEmail')  };
+
+  for (const key of ['phone', 'email']) {
+    const on = key === method;
+    panes[key].style.display = on ? '' : 'none';
+    tabs[key].setAttribute('aria-selected', on ? 'true' : 'false');
+    tabs[key].tabIndex = on ? 0 : -1;
+    paintTab(tabs[key], on);
+
+    // A `required` field inside a hidden pane blocks submit and cannot be
+    // focused to show the browser's own message, so required follows the tab.
+    panes[key].querySelectorAll('input, select').forEach(el => {
+      if (el.type === 'hidden') return;
+      if (on) { if (el.dataset.wasRequired === '1') el.required = true; }
+      else    { el.dataset.wasRequired = el.required ? '1' : '0'; el.required = false; }
+    });
+  }
+
+  if (focus) {
+    const first = panes[method].querySelector('input:not([type=hidden]), select');
+    if (first) first.focus();
+  }
+}
+
+function paintTab(btn, on) {
+  btn.style.background = on ? '#1B3B8C' : 'transparent';
+  btn.style.color      = on ? '#fff'    : '#4B5563';
+}
+
+// Arrow keys move between the two tabs, as a tablist is expected to.
+document.querySelectorAll('[role=tab]').forEach(tab => {
+  tab.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    setLoginMethod(document.getElementById('loginMethod').value === 'phone' ? 'email' : 'phone');
+  });
+});
+
+// Paint the initial state, and park `required` on the pane that starts hidden.
+setLoginMethod(document.getElementById('loginMethod').value, false);
+
 function togglePwd() {
   const f = document.getElementById('pwdField');
   f.type = f.type === 'password' ? 'text' : 'password';

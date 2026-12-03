@@ -127,21 +127,48 @@ class AccountController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'phone'    => ['required', 'string', 'regex:/^\+(970|972)\d{8,10}$/'],
-            'password' => 'required',
-        ], [
-            'phone.required' => 'رقم الهاتف مطلوب',
-            'phone.regex'    => 'رقم الهاتف يجب أن يبدأ بـ +970 أو +972',
-            'password.required' => 'كلمة المرور مطلوبة',
-        ]);
+        // Two ways in, one password. The phone field is a composite widget
+        // (country prefix + local number) so it cannot share an input with
+        // the e-mail — the form says which one it sent.
+        $byEmail = $request->input('login_method') === 'email';
 
-        $user = User::where('phone', $request->phone)->first();
+        if ($byEmail) {
+            $request->validate([
+                'email'    => ['required', 'string', 'email', 'max:191'],
+                'password' => 'required',
+            ], [
+                'email.required'    => 'البريد الإلكتروني مطلوب',
+                'email.email'       => 'صيغة البريد الإلكتروني غير صحيحة',
+                'password.required' => 'كلمة المرور مطلوبة',
+            ]);
+        } else {
+            $request->validate([
+                'phone'    => ['required', 'string', 'regex:/^\+(970|972)\d{8,10}$/'],
+                'password' => 'required',
+            ], [
+                'phone.required'    => 'رقم الهاتف مطلوب',
+                'phone.regex'       => 'رقم الهاتف يجب أن يبدأ بـ +970 أو +972',
+                'password.required' => 'كلمة المرور مطلوبة',
+            ]);
+        }
+
+        $field      = $byEmail ? 'email' : 'phone';
+        $identifier = $byEmail ? mb_strtolower(trim($request->email)) : $request->phone;
+
+        // Plain `=` on purpose: users.email is utf8mb4_unicode_ci and uniquely
+        // indexed, so this matches any letter case and still uses the index —
+        // LOWER(email) would scan the whole table on every attempt.
+        $user = User::where($field, $identifier)->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
-            \App\Models\FailedLogin::record($request, $request->phone, 'storefront', 'invalid_credentials');
+            \App\Models\FailedLogin::record($request, $identifier, 'storefront', 'invalid_credentials');
+
+            // One message for both cases — saying which half was wrong would
+            // tell a stranger whether the account exists.
             return back()->withErrors([
-                'phone' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
+                $field => $byEmail
+                    ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+                    : 'رقم الهاتف أو كلمة المرور غير صحيحة.',
             ])->withInput($request->except('password'));
         }
 
