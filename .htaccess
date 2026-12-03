@@ -1,3 +1,26 @@
+# The document root is the project root, not public/. Everything therefore
+# has to be routed into public/ by hand — and nothing outside it may ever be
+# served. A previous version of this file passed any existing file straight
+# through, which published .env, .git/, storage/logs/ and the whole source.
+
+# ── Hard deny, first and without mod_rewrite ─────────────────────────
+# These never legitimately live under public/, so denying them repo-wide
+# is safe and still holds if mod_rewrite is unavailable.
+<FilesMatch "(^\.|\.(env|p8|pem|key|crt|sqlite|log|lock|sh|sql|gz|tar|zip|bak|yml|yaml|md)$)">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(composer\.json|package\.json|artisan|phpunit\.xml|\.htaccess)$">
+    Require all denied
+</FilesMatch>
+
+# Directories that must never be reachable, whatever is inside them.
+# `storage` and `lang` are deliberately absent: /storage/... serves the
+# uploads symlink inside public/, and /lang/ar is the language switcher.
+RedirectMatch 404 ^/(\.git|\.github|app|bootstrap|config|database|resources|routes|tests|vendor|node_modules|design|mobile-app)(/|$)
+
+Options -Indexes
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
@@ -6,12 +29,12 @@
     RewriteCond %{THE_REQUEST} \s/+public(/[^\s]*)? [NC]
     RewriteRule ^public(/.*)?$ /$1 [R=301,L]
 
-    # ── Serve existing files/folders directly (storage, assets) ──
-    RewriteCond %{REQUEST_FILENAME} -f [OR]
-    RewriteCond %{REQUEST_FILENAME} -d
-    RewriteRule ^ - [L]
+    # ── Stop the internal rewrite below from recursing ───────────
+    RewriteRule ^public/ - [L]
 
-    # ── Route everything through public/index.php ─────────────────
+    # ── Route everything through public/ ─────────────────────────
+    # No "serve existing files directly" rule: a file is served only if it
+    # exists inside public/, which is what public/.htaccess then decides.
     RewriteRule ^$ public/index.php [L]
     RewriteRule ^(.*) public/$1 [L,QSA]
 </IfModule>
