@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    'translate' => [
+        // Raises MyMemory's free daily allowance; it is only a contact
+        // address, not a credential. Read via config so it survives
+        // config:cache, which makes env() return null.
+        'mymemory_email' => env('MYMEMORY_EMAIL'),
+    ],
+
     'fcm' => [
         'server_key'      => env('FCM_SERVER_KEY'),       // legacy (unused)
         'project_id'      => env('FCM_PROJECT_ID'),       // v1 API: your Firebase project ID

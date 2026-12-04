@@ -6,16 +6,33 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Machine translation using Google Translate (unofficial endpoint, no key needed)
- * as primary, with MyMemory as fallback.
+ * Machine translation.
+ *
+ * Primary: Google Cloud Translation, authenticated with the project's own
+ * service account — the same key that sends the push notifications, since a
+ * Firebase project is a Google Cloud project. Fallback: MyMemory.
+ *
+ * This used to call an undocumented translate.googleapis.com endpoint with no
+ * key at all. It worked by Google's tolerance rather than by right, and in
+ * December 2026 it began answering 429 to everything, which took the whole
+ * feature down and left MyMemory — whose free daily quota is counted per IP —
+ * carrying the load until it ran out too.
  */
 class TranslationService
 {
-    // Unofficial Google Translate endpoint — no API key, no daily limit
-    protected string $googleEndpoint = 'https://translate.googleapis.com/translate_a/single';
+    protected const SCOPE = 'https://www.googleapis.com/auth/cloud-translation';
+    protected const ENDPOINT = 'https://translation.googleapis.com/language/translate/v2';
 
     // MyMemory fallback
     protected string $myMemoryEndpoint = 'https://api.mymemory.translated.net/get';
+
+    /** The reason the last call failed, for callers that report to a human. */
+    protected string $lastError = '';
+
+    public function lastError(): string
+    {
+        return $this->lastError;
+    }
 
     public function translate(string $text, string $from = 'ar', string $to = 'en'): string
     {
@@ -26,15 +43,17 @@ class TranslationService
             return $this->translateChunked($text, $from, $to);
         }
 
-        return $this->callGoogle($text, $from, $to)
-            ?: $this->callMyMemory($text, $from, $to);
+        $google = $this->callGoogle([$text], $from, $to);
+        if ($google !== []) return $google[0];
+
+        return $this->callMyMemory($text, $from, $to);
     }
 
     /**
-     * Translates many short strings in one request by sending them newline
-     * separated — thousands of place names one-by-one would take far too long.
-     * Falls back to per-item translation if the reply doesn't line up, so a
-     * mangled batch can never shift names onto the wrong rows.
+     * Translates many short strings in one request — thousands of place names
+     * one-by-one would take far too long. Cloud Translation accepts repeated
+     * `q` parameters and answers in the same order, so unlike the newline
+     * trick this used to use, the rows cannot shift onto each other.
      *
      * @param  array<int,string>  $texts
      * @return array<int,string>  same order as $texts
@@ -43,18 +62,26 @@ class TranslationService
     {
         if (empty($texts)) return [];
 
-        $clean = array_map(fn ($t) => trim(str_replace("\n", ' ', (string) $t)), $texts);
+        $clean = array_map(fn ($t) => trim((string) $t), $texts);
 
-        $result = $this->callGoogle(implode("\n", $clean), $from, $to);
+        // The API caps one request at 128 segments.
+        $out = [];
+        foreach (array_chunk($clean, 100, true) as $chunk) {
+            $result = $this->callGoogle(array_values($chunk), $from, $to);
 
-        if ($result !== '') {
-            $lines = array_map('trim', explode("\n", trim($result)));
-            if (count($lines) === count($clean)) {
-                return $lines;
+            if (count($result) === count($chunk)) {
+                $out += array_combine(array_keys($chunk), $result);
+                continue;
+            }
+
+            // Partial or failed batch — never guess at the alignment.
+            foreach ($chunk as $i => $one) {
+                $out[$i] = $this->translate($one, $from, $to);
             }
         }
 
-        return array_map(fn ($t) => $this->translate($t, $from, $to), $clean);
+        ksort($out);
+        return array_values($out);
     }
 
     public function translateHtml(string $html, string $from = 'ar', string $to = 'en'): string
@@ -65,37 +92,69 @@ class TranslationService
         return $translated !== '' ? '<p>' . htmlspecialchars($translated, ENT_QUOTES, 'UTF-8') . '</p>' : '';
     }
 
-    // ── Google Translate (unofficial) ────────────────────────────────────────
+    // ── Google Cloud Translation ─────────────────────────────────────────────
 
-    protected function callGoogle(string $text, string $from, string $to): string
+    /**
+     * @param  array<int,string>  $texts
+     * @return array<int,string>  empty on failure — never a partial list
+     */
+    protected function callGoogle(array $texts, string $from, string $to): array
     {
-        try {
-            $response = Http::timeout(15)
-                ->withHeaders([
-                    'User-Agent' => 'Mozilla/5.0 (compatible; alfared-translate/1.0)',
-                ])
-                ->get($this->googleEndpoint, [
-                    'client' => 'gtx',
-                    'sl'     => $from,
-                    'tl'     => $to,
-                    'dt'     => 't',
-                    'q'      => $text,
-                ]);
-
-            if ($response->successful()) {
-                $data = $response->json();
-                // Response: [[["translated","original",...],...],...]
-                if (isset($data[0]) && is_array($data[0])) {
-                    $parts = array_map(fn($s) => $s[0] ?? '', $data[0]);
-                    $result = implode('', array_filter($parts));
-                    if ($result !== '') return $result;
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::warning("Google Translate ({$from}→{$to}): " . $e->getMessage());
+        $token = GoogleServiceAccount::token(self::SCOPE);
+        if (! $token) {
+            $this->lastError = 'تعذّر الحصول على إذن من Google (حساب الخدمة).';
+            return [];
         }
 
-        return '';
+        try {
+            $response = Http::withToken($token)
+                ->timeout(20)
+                ->asJson()
+                ->post(self::ENDPOINT, [
+                    'q'      => $texts,
+                    'source' => $from,
+                    'target' => $to,
+                    'format' => 'text',
+                ]);
+
+            if (! $response->successful()) {
+                $this->lastError = $this->describe($response->status(), $response->body());
+                Log::warning("Cloud Translation ({$from}→{$to}) HTTP {$response->status()}: " . $response->body());
+                return [];
+            }
+
+            $rows = $response->json('data.translations') ?? [];
+            if (count($rows) !== count($texts)) {
+                $this->lastError = 'ردّت Google بعدد نتائج مختلف عمّا أُرسل.';
+                return [];
+            }
+
+            // The API escapes HTML entities even in text format.
+            return array_map(
+                fn ($r) => html_entity_decode($r['translatedText'] ?? '', ENT_QUOTES, 'UTF-8'),
+                $rows,
+            );
+        } catch (\Throwable $e) {
+            $this->lastError = 'تعذّر الوصول إلى خدمة Google: ' . $e->getMessage();
+            Log::warning("Cloud Translation ({$from}→{$to}): " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /** Turns an HTTP failure into something a shop owner can act on. */
+    protected function describe(int $status, string $body): string
+    {
+        return match (true) {
+            $status === 429 => 'تجاوزت الحصة المسموحة — حاول بعد قليل.',
+            $status === 403 && str_contains($body, 'SERVICE_DISABLED')
+                => 'خدمة الترجمة غير مفعّلة على مشروع Google.',
+            $status === 403 && str_contains($body, 'billing')
+                => 'الفوترة غير مفعّلة على مشروع Google.',
+            $status === 403 => 'حساب الخدمة لا يملك صلاحية الترجمة.',
+            $status === 400 => 'طلب غير صالح — تحقّق من رموز اللغات.',
+            $status >= 500  => 'خدمة Google متوقفة مؤقتاً.',
+            default         => "فشل غير متوقع (HTTP {$status}).",
+        };
     }
 
     // ── MyMemory fallback ────────────────────────────────────────────────────
@@ -110,7 +169,10 @@ class TranslationService
                 'q'        => $text,
                 'langpair' => "{$from}|{$to}",
             ];
-            $email = env('MYMEMORY_EMAIL');
+            // A contact address raises the free daily allowance. Read through
+            // config, not env(): env() returns null once config is cached, so
+            // the address would silently never be sent on production.
+            $email = config('services.translate.mymemory_email');
             if ($email) $params['de'] = $email;
 
             $response = Http::timeout(12)->get($this->myMemoryEndpoint, $params);
@@ -121,6 +183,7 @@ class TranslationService
                 if ($status === 200 || $status === '200') {
                     return $data['responseData']['translatedText'] ?? '';
                 }
+                $this->lastError = 'البديل MyMemory ردّ: ' . ($data['responseDetails'] ?? 'خطأ غير معروف');
             }
         } catch (\Throwable $e) {
             Log::warning("MyMemory ({$from}→{$to}): " . $e->getMessage());
@@ -149,11 +212,10 @@ class TranslationService
 
         $translated = [];
         foreach ($chunks as $chunk) {
-            $result = $this->callGoogle($chunk, $from, $to)
-                ?: $this->callMyMemory($chunk, $from, $to);
+            $google = $this->callGoogle([$chunk], $from, $to);
+            $result = $google !== [] ? $google[0] : $this->callMyMemory($chunk, $from, $to);
             if ($result === '') return '';
             $translated[] = $result;
-            usleep(200_000); // 0.2s between chunks
         }
 
         return implode(' ', $translated);

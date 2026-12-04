@@ -148,7 +148,7 @@ class ProductResource extends Resource
                                 } else {
                                     \Filament\Notifications\Notification::make()
                                         ->title('الترجمة اكتملت جزئياً ⚠️')
-                                        ->body('فشل: ' . implode('، ', $errors) . '. تحقق من الاتصال.')
+                                        ->body('فشل: ' . implode('، ', $errors) . '. ' . ($translator->lastError() ?: ''))
                                         ->warning()->duration(8000)->send();
                                 }
                             })

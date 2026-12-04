@@ -69,6 +69,7 @@ class DeliveryZoneResource extends Resource
                             } else {
                                 \Filament\Notifications\Notification::make()
                                     ->title('فشل: ' . implode('، ', $errors))
+                                    ->body($translator->lastError())
                                     ->warning()->duration(7000)->send();
                             }
                         })
