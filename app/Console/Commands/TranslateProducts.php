@@ -76,7 +76,8 @@ class TranslateProducts extends Command
 
         $this->line(sprintf('%d product(s) to process.%s', $products->count(), $dry ? '  [dry run]' : ''));
 
-        $used = 0; $done = 0; $failed = 0; $stopped = false;
+        $used = 0; $done = 0; $failed = 0; $skipped = 0;
+        $stopped = false; $quotaHit = false;
 
         foreach ($products as $product) {
             $updates = [];
@@ -103,10 +104,27 @@ class TranslateProducts extends Command
                     $out = $translator->translate($source, 'ar', $lang);
                     $used += mb_strlen($source);
 
-                    if ($out === '' || $out === $source) {
+                    // A name like "BLEU DE CHANEL" or "TOASTER" comes back
+                    // unchanged because it is already Latin. That is a correct
+                    // answer, not a failure — and storing a copy of the Arabic
+                    // column buys nothing, since the app falls back to it.
+                    if ($out === $source) {
+                        $skipped++;
+                        continue;
+                    }
+
+                    if ($out === '') {
                         $failed++;
-                        $this->warn(sprintf('  #%d %s → %s failed: %s', $product->id, $label, $lang,
-                            $translator->lastError() ?: 'no translation returned'));
+                        $error = $translator->lastError() ?: 'no translation returned';
+                        $this->warn(sprintf('  #%d %s → %s failed: %s', $product->id, $label, $lang, $error));
+
+                        // Once the quota is gone every remaining call fails the
+                        // same way, so grinding through the rest of the catalogue
+                        // only wastes minutes. Save what is done and stop.
+                        if (str_contains($error, 'الحصة')) {
+                            $quotaHit = true;
+                            break 3;
+                        }
                         continue;
                     }
 
@@ -129,13 +147,17 @@ class TranslateProducts extends Command
         }
 
         $this->newLine();
-        $this->line(sprintf('%s%d product(s) updated, %d field(s) failed, %d source characters used.',
-            $dry ? '[dry run] ' : '', $done, $failed, $used));
+        $this->line(sprintf('%s%d product(s) updated, %d field(s) failed, %d already Latin (skipped), %d characters billed.',
+            $dry ? '[dry run] ' : '', $done, $failed, $skipped, $used));
 
-        if ($stopped) {
+        if ($quotaHit) {
+            $this->warn('Stopped: the Google quota is used up. What is above is saved — re-run once it resets.');
+        } elseif ($stopped) {
             $this->warn('Stopped at the --max-chars budget. Re-run to continue where this left off.');
         }
 
+        // A quota stop is not a failure of the run: everything up to it was
+        // written, and re-running later finishes the rest.
         return $failed > 0 && $done === 0 ? self::FAILURE : self::SUCCESS;
     }
 }

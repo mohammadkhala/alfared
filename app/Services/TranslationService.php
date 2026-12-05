@@ -144,16 +144,31 @@ class TranslationService
     /** Turns an HTTP failure into something a shop owner can act on. */
     protected function describe(int $status, string $body): string
     {
+        // Cloud Translation reports an exhausted quota as 403, not 429, and the
+        // only thing separating it from a genuinely unauthorised key is the
+        // `reason` field. Reading it matters: "raise the quota or wait for
+        // midnight" and "the service account cannot translate" need completely
+        // different actions, and the generic 403 message used to claim the
+        // second whenever the first happened.
+        $reason = (string) (json_decode($body, true)['error']['errors'][0]['reason'] ?? '');
+        $isQuota = $status === 429
+            || in_array($reason, ['dailyLimitExceeded', 'rateLimitExceeded', 'userRateLimitExceeded', 'quotaExceeded'], true)
+            || str_contains($body, 'RESOURCE_EXHAUSTED');
+
         return match (true) {
-            $status === 429 => 'تجاوزت الحصة المسموحة — حاول بعد قليل.',
+            $isQuota && $reason === 'dailyLimitExceeded'
+                => 'استُهلكت حصة الأحرف اليومية — انتظر حتى منتصف الليل بتوقيت المحيط الهادي أو ارفع الحصة من Google Cloud.',
+            $isQuota => 'تجاوزت الحصة المسموحة — حاول بعد قليل.',
             $status === 403 && str_contains($body, 'SERVICE_DISABLED')
                 => 'خدمة الترجمة غير مفعّلة على مشروع Google.',
             $status === 403 && str_contains($body, 'billing')
                 => 'الفوترة غير مفعّلة على مشروع Google.',
-            $status === 403 => 'حساب الخدمة لا يملك صلاحية الترجمة.',
+            $status === 403 => 'حساب الخدمة لا يملك صلاحية الترجمة'
+                . ($reason !== '' ? " ({$reason})." : '.'),
             $status === 400 => 'طلب غير صالح — تحقّق من رموز اللغات.',
             $status >= 500  => 'خدمة Google متوقفة مؤقتاً.',
-            default         => "فشل غير متوقع (HTTP {$status}).",
+            default         => "فشل غير متوقع (HTTP {$status})"
+                . ($reason !== '' ? " — {$reason}." : '.'),
         };
     }
 
