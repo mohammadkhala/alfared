@@ -619,15 +619,22 @@ class _HeroBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locale   = context.watch<LocaleProvider>().code;
     final tappable = (banner.link?.trim().isNotEmpty ?? false);
-    final badge    = banner.badge?.trim().isNotEmpty == true ? banner.badge!.trim() : null;
-    final hasText  = banner.badge != null || banner.title != null || banner.subtitle != null;
+    // Each slide ships its text in ar/he/en; these fall back to Arabic on
+    // their own, so a slide the admin has not translated still renders.
+    final title    = banner.titleFor(locale);
+    final subtitle = banner.subtitleFor(locale);
+    final buttonLb = banner.buttonFor(locale);
+    final rawBadge = banner.badgeFor(locale);
+    final badge    = rawBadge?.trim().isNotEmpty == true ? rawBadge!.trim() : null;
+    final hasText  = badge != null || title != null || subtitle != null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
       child: Semantics(
         button: tappable,
-        label: banner.title,
+        label: title,
         child: Material(
           color: AppColors.blue,
           borderRadius: AppShape.rLg,
@@ -687,20 +694,20 @@ class _HeroBannerCard extends StatelessWidget {
                             style: AppType.micro.on(AppColors.orangeLight)),
                       const SizedBox(height: AppSpace.xs),
                     ],
-                    if (banner.title != null)
-                      Text(banner.title!,
+                    if (title != null)
+                      Text(title,
                         maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: AppType.title.on(Colors.white)),
                     // The website hero gets a paragraph here. One line is
                     // what a phone card can give it without crowding out the
                     // headline and the action.
-                    if (banner.subtitle != null) ...[
+                    if (subtitle != null) ...[
                       const SizedBox(height: AppSpace.xs),
-                      Text(banner.subtitle!.replaceAll(RegExp(r'\s+'), ' '),
+                      Text(subtitle.replaceAll(RegExp(r'\s+'), ' '),
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: AppType.micro.on(Colors.white70)),
                     ],
-                    if (banner.button != null && tappable) ...[
+                    if (buttonLb != null && tappable) ...[
                       const SizedBox(height: AppSpace.md),
                       Container(
                         height: 36,
@@ -710,7 +717,7 @@ class _HeroBannerCard extends StatelessWidget {
                           color: AppColors.orange,
                           borderRadius: BorderRadius.circular(AppShape.sm),
                         ),
-                        child: Text(banner.button!,
+                        child: Text(buttonLb,
                           maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: AppType.button.on(Colors.white)),
                       ),

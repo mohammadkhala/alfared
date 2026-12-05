@@ -295,6 +295,13 @@ class CatalogController extends Controller
                 'link'     => $b->link,
                 'badge'    => $b->badge_text,
                 'button'   => $b->button_text_ar,
+                // The banners table has no translation columns at all, so these
+                // stay null and the app falls back to the Arabic keys above.
+                // hero_slides (below) is where the translated text lives.
+                'title_en' => null, 'title_he' => null,
+                'subtitle_en' => null, 'subtitle_he' => null,
+                'badge_en' => null, 'badge_he' => null,
+                'button_en' => null, 'button_he' => null,
             ])->all();
 
         if ($banners) {
@@ -305,17 +312,37 @@ class CatalogController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(fn ($h) => [
-                'id'       => $h->id,
+            ->map(function ($h) {
                 // The website splits the headline in two so it can colour the
                 // second half; the app shows one line, so join them back.
-                'title'    => trim($h->title_ar . ' ' . ($h->highlight_ar ?? '')),
-                'subtitle' => $h->subtitle_ar,
-                'image'    => $h->image ? (str_starts_with($h->image, 'http') ? $h->image : url('storage/' . $h->image)) : null,
-                'link'     => $h->btn1_url,
-                'badge'    => $h->badge_ar,
-                'button'   => $h->btn1_text_ar,
-            ])->all();
+                $headline = fn (string $lang) => trim(
+                    ($h->{"title_{$lang}"} ?? '') . ' ' . ($h->{"highlight_{$lang}"} ?? '')
+                ) ?: null;
+
+                return [
+                    'id'       => $h->id,
+                    'title'    => $headline('ar'),
+                    'subtitle' => $h->subtitle_ar,
+                    'image'    => $h->image ? (str_starts_with($h->image, 'http') ? $h->image : url('storage/' . $h->image)) : null,
+                    'link'     => $h->btn1_url,
+                    'badge'    => $h->badge_ar,
+                    'button'   => $h->btn1_text_ar,
+                    // hero_slides already carries every string in ar/he/en —
+                    // the website renders the translations, and this endpoint
+                    // used to throw them away, which is why the app's carousel
+                    // stayed Arabic in every language. Sent alongside the
+                    // Arabic keys, never instead of them, so an older app build
+                    // that does not know these keys is unaffected.
+                    'title_en'    => $headline('en'),
+                    'title_he'    => $headline('he'),
+                    'subtitle_en' => $h->subtitle_en ?: null,
+                    'subtitle_he' => $h->subtitle_he ?: null,
+                    'badge_en'    => $h->badge_en ?: null,
+                    'badge_he'    => $h->badge_he ?: null,
+                    'button_en'   => $h->btn1_text_en ?: null,
+                    'button_he'   => $h->btn1_text_he ?: null,
+                ];
+            })->all();
     }
 
     protected function formatCategory(Category $c): array

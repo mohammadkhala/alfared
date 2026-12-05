@@ -45,6 +45,15 @@ class AppBanner {
   final String? badge;
   final String? button;
 
+  // The home endpoint sends every slide string three times: the bare key is
+  // Arabic, `_en`/`_he` are the translations the admin already fills in for
+  // the website. They can be absent (the `banners` table has no translation
+  // columns) so every reader falls back to Arabic.
+  final String? titleEn,    titleHe;
+  final String? subtitleEn, subtitleHe;
+  final String? badgeEn,    badgeHe;
+  final String? buttonEn,   buttonHe;
+
   AppBanner({
     required this.id,
     this.title,
@@ -53,7 +62,21 @@ class AppBanner {
     this.link,
     this.badge,
     this.button,
+    this.titleEn,    this.titleHe,
+    this.subtitleEn, this.subtitleHe,
+    this.badgeEn,    this.badgeHe,
+    this.buttonEn,   this.buttonHe,
   });
+
+  static String? _pick(String locale, String? ar, String? en, String? he) {
+    final t = switch (locale) { 'en' => en, 'he' => he, _ => null };
+    return (t != null && t.trim().isNotEmpty) ? t : ar;
+  }
+
+  String? titleFor(String locale)    => _pick(locale, title,    titleEn,    titleHe);
+  String? subtitleFor(String locale) => _pick(locale, subtitle, subtitleEn, subtitleHe);
+  String? badgeFor(String locale)    => _pick(locale, badge,    badgeEn,    badgeHe);
+  String? buttonFor(String locale)   => _pick(locale, button,   buttonEn,   buttonHe);
 
   factory AppBanner.fromJson(Map<String, dynamic> j) => AppBanner(
     id:       j['id'] as int,
@@ -63,5 +86,13 @@ class AppBanner {
     link:     j['link']     as String?,
     badge:    j['badge']    as String?,
     button:   j['button']   as String?,
+    titleEn:    j['title_en']    as String?,
+    titleHe:    j['title_he']    as String?,
+    subtitleEn: j['subtitle_en'] as String?,
+    subtitleHe: j['subtitle_he'] as String?,
+    badgeEn:    j['badge_en']    as String?,
+    badgeHe:    j['badge_he']    as String?,
+    buttonEn:   j['button_en']   as String?,
+    buttonHe:   j['button_he']   as String?,
   );
 }
