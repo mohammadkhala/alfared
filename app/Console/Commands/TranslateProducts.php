@@ -106,11 +106,12 @@ class TranslateProducts extends Command
 
                     // A name like "BLEU DE CHANEL" or "TOASTER" comes back
                     // unchanged because it is already Latin. That is a correct
-                    // answer, not a failure — and storing a copy of the Arabic
-                    // column buys nothing, since the app falls back to it.
+                    // answer, not a failure, and it is stored like any other:
+                    // leaving the column empty looked tidier but made the row
+                    // a permanent gap, re-sent to Google on every future run,
+                    // so the command could never finish with nothing to do.
                     if ($out === $source) {
                         $skipped++;
-                        continue;
                     }
 
                     if ($out === '') {
@@ -147,7 +148,7 @@ class TranslateProducts extends Command
         }
 
         $this->newLine();
-        $this->line(sprintf('%s%d product(s) updated, %d field(s) failed, %d already Latin (skipped), %d characters billed.',
+        $this->line(sprintf('%s%d product(s) updated, %d field(s) failed, %d already Latin (stored as-is), %d characters billed.',
             $dry ? '[dry run] ' : '', $done, $failed, $skipped, $used));
 
         if ($quotaHit) {
