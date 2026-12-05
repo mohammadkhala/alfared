@@ -158,7 +158,11 @@ class TranslationService
         return match (true) {
             $isQuota && $reason === 'dailyLimitExceeded'
                 => 'استُهلكت حصة الأحرف اليومية — انتظر حتى منتصف الليل بتوقيت المحيط الهادي أو ارفع الحصة من Google Cloud.',
-            $isQuota => 'تجاوزت الحصة المسموحة — حاول بعد قليل.',
+            // Which quota ran out decides whether waiting helps: a per-minute
+            // rate limit clears in seconds, a daily one not until the reset.
+            // Carrying Google's own reason avoids a trip to the log file.
+            $isQuota => 'تجاوزت الحصة المسموحة — حاول بعد قليل'
+                . ($reason !== '' ? " ({$reason})." : " (HTTP {$status})."),
             $status === 403 && str_contains($body, 'SERVICE_DISABLED')
                 => 'خدمة الترجمة غير مفعّلة على مشروع Google.',
             $status === 403 && str_contains($body, 'billing')
